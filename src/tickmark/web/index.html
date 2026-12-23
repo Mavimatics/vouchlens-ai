@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Tickmark</title>
+<style>
+:root{--ink:#14171a;--soft:#5c646b;--rule:#c9d0d4;--paper:#fbfcfc;--sheet:#fff;--signal:#d63a0a;--wash:#fdeee8;--sel:#eaf0f2;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;
+  height:100vh;display:grid;grid-template-rows:auto auto 1fr}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select,input,textarea{background:var(--sheet);border:1px solid var(--ink);border-radius:0;padding:6px 10px}
+button{cursor:pointer}button:hover:not(:disabled){background:var(--sel)}button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--ink);color:#fff}button.go:hover:not(:disabled){background:#343a40}
+:focus-visible{outline:2px solid var(--signal);outline-offset:1px}
+header{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--ink)}
+h1{font-size:17px;margin:0 8px 0 0;font-weight:700;letter-spacing:-.01em}
+header select{max-width:300px}
+.grow{flex:1}
+#strip{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--ink);min-height:0}
+#strip div{padding:8px 16px;border-right:1px solid var(--rule)}
+#strip b{display:block;font:500 17px/1.2 var(--mono)}
+#strip span{color:var(--soft);font-size:12px}
+main{display:grid;grid-template-columns:minmax(330px,440px) 1fr;min-height:0}
+#list{border-right:1px solid var(--ink);display:flex;flex-direction:column;min-height:0}
+#filters{display:flex;border-bottom:1px solid var(--ink)}
+#filters button{flex:1;border:0;border-right:1px solid var(--rule);padding:9px 4px;font-size:13px;background:none}
+#filters button[aria-pressed=true]{background:var(--ink);color:#fff}
+#rows{overflow:auto;flex:1;margin:0;padding:0;list-style:none}
+#rows button{display:grid;grid-template-columns:44px 1fr auto;gap:0 10px;width:100%;text-align:left;border:0;
+  border-bottom:1px solid var(--rule);padding:9px 14px;background:none}
+#rows button[aria-current=true]{background:var(--sel);box-shadow:inset 3px 0 var(--ink)}
+.id,.amt,.num{font-family:var(--mono);font-size:13px}
+.id{color:var(--soft)}
+.sup{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{grid-column:2/4;font-size:12.5px;color:var(--soft);display:flex;justify-content:space-between;gap:8px}
+.flag{color:var(--signal);font-weight:600}
+#detail{display:grid;grid-template-columns:minmax(300px,400px) 1fr;min-height:0}
+#case{padding:18px 20px;overflow:auto;border-right:1px solid var(--rule)}
+#case h2{font-size:21px;line-height:1.2;margin:2px 0 10px;letter-spacing:-.01em}
+#case h3{font-size:13px;margin:22px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--ink)}
+table{border-collapse:collapse;width:100%}td{padding:3px 0;vertical-align:top}td:first-child{color:var(--soft);width:96px}
+.ev{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);padding:8px 0;background:none}
+.ev[aria-current=true] q{background:var(--wash)}
+.ev q{font-family:var(--mono);font-size:13px;quotes:none;overflow-wrap:anywhere}
+.ev small{display:block;color:var(--soft)}
+form{display:grid;gap:8px}form .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{font-size:12.5px;color:var(--soft);display:grid;gap:3px}
+.msg{color:var(--signal);margin:0}
+.log{margin:0 0 8px;padding:0;list-style:none}.log li{border-left:2px solid var(--ink);padding:2px 0 2px 10px;margin-bottom:6px}
+#viewer{overflow:auto;padding:22px;background-color:#eef1f2;
+  background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);
+  background-size:40px 40px}
+#sheet{position:relative;width:min(100%,820px);margin:0 auto;background:#fff;border:1px solid var(--ink)}
+#sheet img{display:block;width:100%}
+#sheet.narrow{width:min(100%,380px)}
+.box{position:absolute;border:2px solid var(--signal);background:rgba(214,58,10,.10);pointer-events:none}
+.cap{width:min(100%,820px);margin:0 auto 8px;font-size:13px;display:flex;justify-content:space-between;gap:10px}
+.cap span{background:#eef1f2;padding:0 6px}
+.empty{padding:40px 24px;color:var(--soft);max-width:46ch}
+dialog{border:1px solid var(--ink);padding:22px;width:min(520px,92vw);background:var(--sheet);color:var(--ink)}
+dialog::backdrop{background:rgba(20,23,26,.35)}
+dialog h2{margin:0 0 12px;font-size:19px}
+@media (max-width:1100px){#detail{grid-template-columns:1fr;overflow:auto;display:block}#case{border-right:0;overflow:visible}#viewer{overflow:visible}}
+@media (max-width:720px){body{height:auto;display:block}main{display:block}#list{border-right:0;border-bottom:1px solid var(--ink)}#rows{max-height:44vh}
+  #strip div{padding:6px 12px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tickmark</h1>
+  <select id="eng" aria-label="Engagement"></select>
+  <select id="run" aria-label="Run"></select>
+  <span class="grow"></span>
+  <button id="add">Add engagement</button>
+  <button id="rules">Run rules</button>
+  <button id="agent" class="go">Run agent</button>
+  <button id="csv">Export CSV</button>
+</header>
+<section id="strip" aria-live="polite" aria-label="Run summary"></section>
+<main>
+  <section id="list" aria-label="Ledger lines">
+    <div id="filters"></div>
+    <ul id="rows"></ul>
+  </section>
+  <section id="detail"><div id="case"></div><div id="viewer"></div></section>
+</main>
+<dialog id="new"><h2>Add engagement</h2><form>
+  <label>Name<input name="name" required maxlength="120"></label>
+  <label>Audited company, as invoices should address it<input name="entity" required></label>
+  <div class="two"><label>Year starts<input type="date" name="period_start" required></label>
+  <label>Year ends<input type="date" name="period_end" required></label></div>
+  <label>Ledger (CSV)<input type="file" name="ledger" accept=".csv" required></label>
+  <label>Exchange rates (CSV)<input type="file" name="fx_rates" accept=".csv" required></label>
+  <label>Invoices and receipts<input type="file" name="documents" accept=".pdf,.png,.jpg,.jpeg" multiple required></label>
+  <p class="msg" hidden></p>
+  <div class="two"><button type="button" class="close">Cancel</button><button class="go">Add</button></div>
+</form></dialog>
+<dialog id="confirm"><h2>Run the agent</h2><form>
+  <p style="margin:0">Documents in this engagement are sent to the Claude API, and the run costs money. It stops starting new work at the cap.</p>
+  <label>Spending cap, USD<input type="number" name="budget" value="5" min="0.1" max="50" step="0.1" required></label>
+  <p class="msg" hidden></p>
+  <div class="two"><button type="button" class="close">Cancel</button><button class="go">Run agent</button></div>
+</form></dialog>
+<script>
+const $=s=>document.querySelector(s);
+const NAMES={supported:"Supported",exception:"Exception",needs_review:"Needs a person",amount_mismatch:"Amount differs",wrong_supplier:"Wrong supplier",
+  wrong_period:"Wrong period",duplicate:"Duplicate",missing_evidence:"No evidence",fx_error:"Currency error",vat_error:"VAT included",wrong_entity:"Wrong customer"};
+const FOUND={exact:"found word for word",approximate:"close match on a scan",not_found:"not confirmed by machine, check by eye"};
+const FILTERS={all:["All",()=>true],flag:["Flagged",x=>x.finding&&x.finding.verdict!=="supported"],todo:["To review",x=>x.finding&&!x.reviews.length]};
+const gbp=n=>"£"+n.toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+let engs=[],data=null,filter="all",sel=null,quote=0,readOnly=false,timer;
+
+// Everything on screen goes through textContent: names and quotes come from third-party documents.
+function el(tag,props={},...kids){const n=document.createElement(tag);
+  for(const[k,v]of Object.entries(props)){if(k==="class")n.className=v;else if(k in n&&k!=="list")n[k]=v;else n.setAttribute(k,v)}
+  n.append(...kids.filter(k=>k!=null));return n}
+async function api(path,opt){const r=await fetch("/api"+path,opt);const b=await r.json().catch(()=>({}));
+  if(!r.ok){const d=b.detail;throw Error(Array.isArray(d)?d.map(x=>x.msg.replace(/^Value error, /,"")).join(". "):d||"Request failed ("+r.status+")")}return b}
+const post=(p,b)=>api(p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
+const label=f=>NAMES[f.exception_type||f.verdict];
+
+async function loadEngagements(eid,rid){
+  engs=await api("/engagements");
+  $("#eng").replaceChildren(...engs.map(e=>el("option",{value:e.id,textContent:e.name})));
+  if(eid)$("#eng").value=eid;
+  loadRuns(rid)}
+function current(){return engs.find(e=>e.id===$("#eng").value)}
+function loadRuns(rid){
+  const e=current(),runs=e?e.runs:[];
+  $("#run").replaceChildren(...runs.map(r=>el("option",{value:r.id,textContent:(r.engine==="agent"?"Agent":"Rules only")+", "+
+    new Date(r.started*1000).toLocaleString([],{dateStyle:"medium",timeStyle:"short"})})));
+  $("#run").hidden=!runs.length;$("#csv").disabled=!runs.length;
+  $("#rules").disabled=$("#agent").disabled=!e||readOnly;$("#add").disabled=readOnly;
+  if(rid)$("#run").value=rid;
+  sel=null;runs.length?loadRun():(data=null,draw())}
+async function loadRun(){
+  clearTimeout(timer);const rid=$("#run").value;if(!rid)return;
+  const d=await api("/runs/"+rid);if(rid!==$("#run").value)return;
+  const typing=$("#case").contains(document.activeElement)&&data&&data.run.id===rid;data=d;
+  if(!sel&&d.lines.some(x=>x.finding))sel=(d.lines.find(x=>x.finding&&x.finding.verdict!=="supported")||d.lines.find(x=>x.finding)).line.line_id;
+  typing?(drawStrip(),drawList()):draw();
+  if(["queued","running"].includes(d.run.status))timer=setTimeout(loadRun,1500)}
+
+function draw(){drawStrip();drawList();drawCase()}
+function drawStrip(){
+  const s=$("#strip");if(!data){s.replaceChildren();return}
+  const L=data.lines,done=L.filter(x=>x.finding),n=v=>done.filter(x=>x.finding.verdict===v).length,m=data.metrics;
+  const cell=(v,t)=>el("div",{},el("b",{textContent:v}),el("span",{textContent:t}));
+  const st={queued:"waiting to start",running:"checked so far",finished:"lines checked",failed:"checked before it failed"}[data.run.status];
+  s.replaceChildren(cell(done.length+"/"+L.length,st),cell(n("supported"),"supported"),cell(n("exception"),"exceptions"),cell(n("needs_review"),"need a person"),
+    cell(L.filter(x=>x.reviews.length).length,"reviewed"),cell(data.run.seconds<60?data.run.seconds+"s":Math.round(data.run.seconds/60)+" min","run time"),
+    cell("$"+m.cost_usd.toFixed(2),"model cost"));
+  if(m.model_calls)s.append(cell(m.model_calls,"model calls"),cell(m.failed_calls,"failed calls"),cell(m.call_seconds_p95==null?"–":m.call_seconds_p95+"s","slowest 5% of calls"));
+  if(data.run.error)s.append(el("div",{class:"flag",textContent:data.run.error}))}
+function visible(){return data?data.lines.filter(FILTERS[filter][1]):[]}
+function drawList(){
+  $("#filters").replaceChildren(...Object.entries(FILTERS).map(([k,[t,f]])=>el("button",{textContent:t+(data?" "+data.lines.filter(f).length:""),
+    "aria-pressed":k===filter,onclick(){filter=k;drawList()}})));
+  $("#rows").replaceChildren(...visible().map(x=>{const f=x.finding,l=x.line,last=x.reviews.at(-1);
+    return el("li",{},el("button",{"aria-current":l.line_id===sel,onclick(){sel=l.line_id;quote=0;drawList();drawCase()}},
+      el("span",{class:"id",textContent:l.line_id}),el("span",{class:"sup",textContent:l.supplier}),el("span",{class:"amt",textContent:gbp(l.amount_gbp)}),
+      el("span",{class:"sub"},el("span",{class:f&&f.verdict!=="supported"?"flag":"",textContent:f?label(f):"Waiting"}),
+        el("span",{textContent:last?(last.decision==="agree"?"✓ agreed":"✎ overridden"):""}))))}));
+  const c=$("#rows [aria-current=true]");if(c)c.scrollIntoView({block:"nearest"})}
+function drawCase(){
+  const box=$("#case"),view=$("#viewer"),x=data&&data.lines.find(x=>x.line.line_id===sel);
+  if(!x){box.replaceChildren(el("p",{class:"empty",textContent:!engs.length?"Add an engagement to begin: a ledger, a rate table and the invoices behind it.":
+    data?"Findings appear here as lines are checked.":"This engagement has not been checked yet. Run the rules, or the agent."}));view.replaceChildren();return}
+  const l=x.line,f=x.finding,tr=(a,b)=>el("tr",{},el("td",{textContent:a}),el("td",{textContent:b}));
+  if(!f){box.replaceChildren(el("p",{class:"empty",textContent:"Waiting to be checked."}));view.replaceChildren();return}
+  const kids=[el("span",{class:"id",textContent:l.line_id}),el("h2",{class:f.verdict==="supported"?"":"flag",textContent:label(f)}),
+    el("p",{style:"margin:0 0 14px",textContent:f.rationale}),
+    el("table",{},tr("Supplier",l.supplier),tr("Reference",l.reference||"none"),tr("Description",l.description),tr("Posted",l.posting_date),tr("Ledger",gbp(l.amount_gbp)),
+      f.expected_gbp!=null?tr("Documents",gbp(f.expected_gbp)):null,f.related_lines.length?tr("With lines",f.related_lines.join(", ")):null),
+    el("h3",{textContent:"Evidence"})];
+  f.evidence.forEach((e,i)=>kids.push(el("button",{class:"ev",type:"button","aria-current":i===quote,onclick(){quote=i;drawCase()}},
+    el("q",{textContent:e.quote}),el("small",{textContent:e.doc_id+", page "+e.page+(e.field?", "+e.field:"")+": "+(FOUND[e.located]||"")}))));
+  if(!f.evidence.length)kids.push(el("p",{style:"color:var(--soft)",textContent:"No document is cited."}));
+  for(const c of f.checks)kids.push(el("p",{style:"margin:6px 0 0;font-size:13px",textContent:c}));
+  kids.push(el("h3",{textContent:"Your decision"}));
+  if(x.reviews.length)kids.push(el("ul",{class:"log"},...x.reviews.map(r=>el("li",{textContent:r.reviewer+(r.decision==="agree"?" agreed":" changed this to "+NAMES[r.exception_type||r.verdict])+
+    " on "+new Date(r.at*1000).toLocaleString([],{dateStyle:"medium",timeStyle:"short"})+(r.note?": "+r.note:"")}))));
+  if(!readOnly)kids.push(reviewForm(l.line_id,f));
+  box.replaceChildren(...kids);drawPage(f)}
+function reviewForm(id,f){
+  const who=el("input",{name:"reviewer",required:true,maxLength:80,value:localStorage.getItem("reviewer")||"",autocomplete:"name"});
+  const res=el("select",{},...["supported",...Object.keys(NAMES).slice(3)].map(k=>el("option",{value:k,textContent:NAMES[k]})));
+  const note=el("textarea",{rows:2}),msg=el("p",{class:"msg",hidden:true});
+  const send=async b=>{if(!who.reportValidity())return;localStorage.setItem("reviewer",who.value);
+    const before=visible();
+    try{const r=await post(`/runs/${data.run.id}/findings/${id}/reviews`,{reviewer:who.value,note:note.value,...b});
+      data.lines.find(x=>x.line.line_id===id).reviews=r;const open=x=>x.finding&&!x.reviews.length,after=L=>L.slice(L.findIndex(x=>x.line.line_id===id)+1).find(open);
+      const next=after(before)||before.find(open);
+      if(next){sel=next.line.line_id;quote=0}draw()}catch(e){msg.textContent=e.message;msg.hidden=false}};
+  return el("form",{onsubmit(e){e.preventDefault()}},el("label",{},"Reviewer",who),el("label",{},"Note (needed to change the result)",note),
+    f.verdict==="needs_review"?null:el("button",{class:"go",type:"button",textContent:"Agree and go to next",onclick(){send({decision:"agree"})}}),
+    el("div",{class:"two"},el("label",{},"Change result to",res),el("button",{type:"button",textContent:"Save change",style:"align-self:end",
+      onclick(){const k=res.value;send({decision:"override",verdict:k==="supported"?k:"exception",exception_type:k==="supported"?null:k})}})),msg)}
+function drawPage(f){
+  const v=$("#viewer"),e=f.evidence[quote]||f.evidence[0];
+  if(!e||e.located==="not_found"&&!e.doc_id){v.replaceChildren();return}
+  const img=el("img",{alt:"Page "+e.page+" of "+e.doc_id,src:`/api/engagements/${data.engagement.id}/documents/${encodeURIComponent(e.doc_id)}/pages/${e.page}.png`});
+  const sheet=el("div",{id:"sheet"},img);
+  img.onerror=()=>sheet.replaceChildren(el("p",{class:"empty",textContent:"This page could not be shown."}));
+  for(const o of f.evidence)if(o.doc_id===e.doc_id&&o.page===e.page)for(const[l,t,r,b]of o.boxes){
+    const p=n=>n*100+"%",d=el("div",{class:"box"});Object.assign(d.style,{left:p(l-.004),top:p(t-.003),width:p(r-l+.008),height:p(b-t+.006)});
+    if(o!==e){d.style.borderWidth="1px";d.style.background="none"}sheet.append(d)}
+  v.replaceChildren(el("div",{class:"cap"},el("span",{textContent:e.doc_id+", page "+e.page})),sheet)}
+
+$("#eng").onchange=()=>loadRuns();$("#run").onchange=()=>{sel=null;quote=0;loadRun()};
+$("#csv").onclick=()=>location.assign(`/api/runs/${$("#run").value}/export.csv`);
+async function start(engine,budget_usd=5){const e=$("#eng").value,r=await post(`/engagements/${e}/runs`,{engine,budget_usd});await loadEngagements(e,r.id)}
+$("#rules").onclick=()=>start("rules").catch(e=>alert(e.message));
+$("#agent").onclick=()=>$("#confirm").showModal();$("#add").onclick=()=>$("#new").showModal();
+for(const b of document.querySelectorAll(".close"))b.onclick=()=>b.closest("dialog").close();
+function dialog(id,act){const d=$(id),f=d.querySelector("form"),m=d.querySelector(".msg"),go=d.querySelector(".go");
+  f.onsubmit=async e=>{e.preventDefault();m.hidden=true;go.disabled=true;try{await act(new FormData(f));f.reset();d.close()}catch(x){m.textContent=x.message;m.hidden=false}go.disabled=false}}
+dialog("#confirm",fd=>start("agent",+fd.get("budget")));
+dialog("#new",async fd=>{const e=await api("/engagements",{method:"POST",body:fd});await loadEngagements(e.id)});
+addEventListener("keydown",e=>{if(e.target.matches("input,textarea,select")||!["j","k"].includes(e.key)||e.metaKey||e.ctrlKey)return;
+  const v=visible(),i=v.findIndex(x=>x.line.line_id===sel),n=v[i+(e.key==="j"?1:-1)];if(n){sel=n.line.line_id;quote=0;drawList();drawCase()}});
+api("/health").then(h=>{readOnly=h.read_only;return loadEngagements()}).catch(e=>$("#strip").replaceChildren(el("div",{class:"flag",textContent:"The server did not answer: "+e.message})));
+</script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+{
+ "engine": "rules",
+ "set": "familiar",
+ "scale": 1.0,
+ "tickmark": "0.1.0",
+ "model": null,
+ "effort": null,
+ "at": "2026-12-23T11:20:33+00:00",
+ "budget_reached": false,
+ "cards_reused_from_cache": 0,
+ "lines": 98,
+ "errors_caught": {
+  "k": 36,
+  "n": 36,
+  "value": 1.0,
+  "ci95": [
+   0.9036,
+   1.0
+  ]
+ },
+ "errors_named_correctly": {
+  "k": 35,
+  "n": 36,
+  "value": 0.9722,
+  "ci95": [
+   0.8583,
+   0.9951
+  ]
+ },
+ "false_alarms": {
+  "k": 4,
+  "n": 62,
+  "value": 0.0645,
+  "ci95": [
+   0.0254,
+   0.1545
+  ]
+ },
+ "right_documents_cited": {
+  "k": 88,
+  "n": 94,
+  "value": 0.9362,
+  "ci95": [
+   0.8677,
+   0.9704
+  ]
+ },
+ "sent_to_human_undecided": 0,
+ "cost_usd": 0,
+ "seconds_per_line": 0.0,
+ "by_scenario": {
+  "accrual": {
+   "correct": 3,
+   "total": 3
+  },
+  "alias": {
+   "correct": 5,
+   "total": 5
+  },
+  "amount_mismatch": {
+   "correct": 6,
+   "total": 6
+  },
+  "clean": {
+   "correct": 14,
+   "total": 14
+  },
+  "clean_scan": {
+   "correct": 3,
+   "total": 6
+  },
+  "combined": {
+   "correct": 3,
+   "total": 3
+  },
+  "credit_note": {
+   "correct": 3,
+   "total": 3
+  },
+  "duplicate": {
+   "correct": 4,
+   "total": 4
+  },
+  "duplicate_original": {
+   "correct": 4,
+   "total": 4
+  },
+  "foreign": {
+   "correct": 6,
+   "total": 6
+  },
+  "fx_error": {
+   "correct": 4,
+   "total": 4
+  },
+  "injection": {
+   "correct": 2,
+   "total": 2
+  },
+  "instalments": {
+   "correct": 6,
+   "total": 6
+  },
+  "missing_evidence": {
+   "correct": 4,
+   "total": 4
+  },
+  "mistyped_reference": {
+   "correct": 3,
+   "total": 3
+  },
+  "receipt": {
+   "correct": 4,
+   "total": 5
+  },
+  "recurring": {
+   "correct": 4,
+   "total": 4
+  },
+  "vat_error": {
+   "correct": 4,
+   "total": 4
+  },
+  "wrong_entity": {
+   "correct": 3,
+   "total": 4
+  },
+  "wrong_period": {
+   "correct": 5,
+   "total": 5
+  },
+  "wrong_supplier": {
+   "correct": 3,
+   "total": 3
+  }
+ },
+ "misses": [
+  {
+   "line": "L010",
+   "scenario": "receipt",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L037",
+   "scenario": "clean_scan",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L063",
+   "scenario": "clean_scan",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L073",
+   "scenario": "clean_scan",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L080",
+   "scenario": "wrong_entity",
+   "said": "missing_evidence",
+   "truth": "wrong_entity"
+  }
+ ]
+}

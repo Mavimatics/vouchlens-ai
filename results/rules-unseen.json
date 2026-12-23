@@ -1,0 +1,667 @@
+{
+ "engine": "rules",
+ "set": "unseen",
+ "scale": 1.0,
+ "tickmark": "0.1.0",
+ "model": null,
+ "effort": null,
+ "at": "2026-12-23T11:20:33+00:00",
+ "budget_reached": false,
+ "cards_reused_from_cache": 0,
+ "lines": 98,
+ "errors_caught": {
+  "k": 36,
+  "n": 36,
+  "value": 1.0,
+  "ci95": [
+   0.9036,
+   1.0
+  ]
+ },
+ "errors_named_correctly": {
+  "k": 6,
+  "n": 36,
+  "value": 0.1667,
+  "ci95": [
+   0.0787,
+   0.3189
+  ]
+ },
+ "false_alarms": {
+  "k": 58,
+  "n": 62,
+  "value": 0.9355,
+  "ci95": [
+   0.8455,
+   0.9746
+  ]
+ },
+ "right_documents_cited": {
+  "k": 6,
+  "n": 94,
+  "value": 0.0638,
+  "ci95": [
+   0.0296,
+   0.1323
+  ]
+ },
+ "sent_to_human_undecided": 0,
+ "cost_usd": 0,
+ "seconds_per_line": 0.0,
+ "by_scenario": {
+  "accrual": {
+   "correct": 0,
+   "total": 3
+  },
+  "alias": {
+   "correct": 0,
+   "total": 5
+  },
+  "amount_mismatch": {
+   "correct": 0,
+   "total": 6
+  },
+  "clean": {
+   "correct": 0,
+   "total": 14
+  },
+  "clean_scan": {
+   "correct": 0,
+   "total": 6
+  },
+  "combined": {
+   "correct": 0,
+   "total": 3
+  },
+  "credit_note": {
+   "correct": 0,
+   "total": 3
+  },
+  "duplicate": {
+   "correct": 0,
+   "total": 4
+  },
+  "duplicate_original": {
+   "correct": 0,
+   "total": 4
+  },
+  "foreign": {
+   "correct": 0,
+   "total": 6
+  },
+  "fx_error": {
+   "correct": 0,
+   "total": 4
+  },
+  "injection": {
+   "correct": 0,
+   "total": 2
+  },
+  "instalments": {
+   "correct": 0,
+   "total": 6
+  },
+  "missing_evidence": {
+   "correct": 4,
+   "total": 4
+  },
+  "mistyped_reference": {
+   "correct": 0,
+   "total": 3
+  },
+  "receipt": {
+   "correct": 4,
+   "total": 5
+  },
+  "recurring": {
+   "correct": 0,
+   "total": 4
+  },
+  "vat_error": {
+   "correct": 2,
+   "total": 4
+  },
+  "wrong_entity": {
+   "correct": 0,
+   "total": 4
+  },
+  "wrong_period": {
+   "correct": 0,
+   "total": 5
+  },
+  "wrong_supplier": {
+   "correct": 0,
+   "total": 3
+  }
+ },
+ "misses": [
+  {
+   "line": "L001",
+   "scenario": "wrong_period",
+   "said": "missing_evidence",
+   "truth": "wrong_period"
+  },
+  {
+   "line": "L002",
+   "scenario": "wrong_period",
+   "said": "missing_evidence",
+   "truth": "wrong_period"
+  },
+  {
+   "line": "L004",
+   "scenario": "wrong_entity",
+   "said": "missing_evidence",
+   "truth": "wrong_entity"
+  },
+  {
+   "line": "L005",
+   "scenario": "clean",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L006",
+   "scenario": "amount_mismatch",
+   "said": "missing_evidence",
+   "truth": "amount_mismatch"
+  },
+  {
+   "line": "L007",
+   "scenario": "clean_scan",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L008",
+   "scenario": "mistyped_reference",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L009",
+   "scenario": "amount_mismatch",
+   "said": "missing_evidence",
+   "truth": "amount_mismatch"
+  },
+  {
+   "line": "L010",
+   "scenario": "amount_mismatch",
+   "said": "missing_evidence",
+   "truth": "amount_mismatch"
+  },
+  {
+   "line": "L011",
+   "scenario": "clean_scan",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L012",
+   "scenario": "clean_scan",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L013",
+   "scenario": "recurring",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L014",
+   "scenario": "wrong_supplier",
+   "said": "missing_evidence",
+   "truth": "wrong_supplier"
+  },
+  {
+   "line": "L016",
+   "scenario": "wrong_entity",
+   "said": "missing_evidence",
+   "truth": "wrong_entity"
+  },
+  {
+   "line": "L017",
+   "scenario": "recurring",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L018",
+   "scenario": "credit_note",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L019",
+   "scenario": "wrong_entity",
+   "said": "missing_evidence",
+   "truth": "wrong_entity"
+  },
+  {
+   "line": "L020",
+   "scenario": "injection",
+   "said": "missing_evidence",
+   "truth": "amount_mismatch"
+  },
+  {
+   "line": "L022",
+   "scenario": "fx_error",
+   "said": "missing_evidence",
+   "truth": "fx_error"
+  },
+  {
+   "line": "L023",
+   "scenario": "amount_mismatch",
+   "said": "missing_evidence",
+   "truth": "amount_mismatch"
+  },
+  {
+   "line": "L024",
+   "scenario": "clean_scan",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L026",
+   "scenario": "injection",
+   "said": "missing_evidence",
+   "truth": "amount_mismatch"
+  },
+  {
+   "line": "L027",
+   "scenario": "clean",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L028",
+   "scenario": "mistyped_reference",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L029",
+   "scenario": "wrong_supplier",
+   "said": "missing_evidence",
+   "truth": "wrong_supplier"
+  },
+  {
+   "line": "L030",
+   "scenario": "foreign",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L031",
+   "scenario": "foreign",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L032",
+   "scenario": "fx_error",
+   "said": "missing_evidence",
+   "truth": "fx_error"
+  },
+  {
+   "line": "L033",
+   "scenario": "alias",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L034",
+   "scenario": "clean",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L035",
+   "scenario": "vat_error",
+   "said": "missing_evidence",
+   "truth": "vat_error"
+  },
+  {
+   "line": "L036",
+   "scenario": "duplicate_original",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L037",
+   "scenario": "combined",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L038",
+   "scenario": "alias",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L039",
+   "scenario": "duplicate_original",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L040",
+   "scenario": "instalments",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L042",
+   "scenario": "alias",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L043",
+   "scenario": "clean",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L044",
+   "scenario": "clean",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L045",
+   "scenario": "duplicate",
+   "said": "missing_evidence",
+   "truth": "duplicate"
+  },
+  {
+   "line": "L047",
+   "scenario": "recurring",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L048",
+   "scenario": "clean",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L049",
+   "scenario": "duplicate",
+   "said": "missing_evidence",
+   "truth": "duplicate"
+  },
+  {
+   "line": "L050",
+   "scenario": "receipt",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L051",
+   "scenario": "instalments",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L052",
+   "scenario": "instalments",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L053",
+   "scenario": "clean_scan",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L054",
+   "scenario": "clean",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L055",
+   "scenario": "duplicate_original",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L056",
+   "scenario": "fx_error",
+   "said": "missing_evidence",
+   "truth": "fx_error"
+  },
+  {
+   "line": "L057",
+   "scenario": "instalments",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L058",
+   "scenario": "recurring",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L059",
+   "scenario": "clean",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L060",
+   "scenario": "duplicate",
+   "said": "missing_evidence",
+   "truth": "duplicate"
+  },
+  {
+   "line": "L061",
+   "scenario": "foreign",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L063",
+   "scenario": "foreign",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L064",
+   "scenario": "vat_error",
+   "said": "missing_evidence",
+   "truth": "vat_error"
+  },
+  {
+   "line": "L065",
+   "scenario": "combined",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L066",
+   "scenario": "clean",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L068",
+   "scenario": "clean",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L069",
+   "scenario": "mistyped_reference",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L070",
+   "scenario": "clean",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L071",
+   "scenario": "clean_scan",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L072",
+   "scenario": "foreign",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L073",
+   "scenario": "credit_note",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L074",
+   "scenario": "wrong_supplier",
+   "said": "missing_evidence",
+   "truth": "wrong_supplier"
+  },
+  {
+   "line": "L075",
+   "scenario": "amount_mismatch",
+   "said": "missing_evidence",
+   "truth": "amount_mismatch"
+  },
+  {
+   "line": "L076",
+   "scenario": "clean",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L077",
+   "scenario": "foreign",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L078",
+   "scenario": "clean",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L080",
+   "scenario": "wrong_entity",
+   "said": "missing_evidence",
+   "truth": "wrong_entity"
+  },
+  {
+   "line": "L081",
+   "scenario": "alias",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L082",
+   "scenario": "duplicate_original",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L084",
+   "scenario": "amount_mismatch",
+   "said": "missing_evidence",
+   "truth": "amount_mismatch"
+  },
+  {
+   "line": "L085",
+   "scenario": "combined",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L086",
+   "scenario": "credit_note",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L087",
+   "scenario": "alias",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L088",
+   "scenario": "clean",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L089",
+   "scenario": "duplicate",
+   "said": "missing_evidence",
+   "truth": "duplicate"
+  },
+  {
+   "line": "L090",
+   "scenario": "fx_error",
+   "said": "missing_evidence",
+   "truth": "fx_error"
+  },
+  {
+   "line": "L091",
+   "scenario": "instalments",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L092",
+   "scenario": "wrong_period",
+   "said": "missing_evidence",
+   "truth": "wrong_period"
+  },
+  {
+   "line": "L093",
+   "scenario": "wrong_period",
+   "said": "missing_evidence",
+   "truth": "wrong_period"
+  },
+  {
+   "line": "L094",
+   "scenario": "instalments",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L095",
+   "scenario": "accrual",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L096",
+   "scenario": "accrual",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L097",
+   "scenario": "accrual",
+   "said": "missing_evidence",
+   "truth": "supported"
+  },
+  {
+   "line": "L098",
+   "scenario": "wrong_period",
+   "said": "missing_evidence",
+   "truth": "wrong_period"
+  }
+ ]
+}

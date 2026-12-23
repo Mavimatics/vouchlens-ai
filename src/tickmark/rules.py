@@ -212,9 +212,14 @@ class RulesEngine:
             total = round(sum(self._gbp(x) for x in parts), 2)
             ev = [Evidence(doc_id=x.doc_id, field="net", quote=x.quotes["net"]) for x in parts]
             ok = abs(total - line.amount_gbp) <= p.tolerance_gbp
-            return Finding(line_id=line.line_id, verdict="supported" if ok else "exception",
-                           exception_type=None if ok else "amount_mismatch", evidence=ev, expected_gbp=total,
-                           rationale=f"The {len(parts)} invoices named total {total:.2f}.")  # fmt: skip
+            return Finding(
+                line_id=line.line_id,
+                verdict="supported" if ok else "exception",
+                exception_type=None if ok else "amount_mismatch",
+                evidence=ev,
+                expected_gbp=total,
+                rationale=f"The {len(parts)} invoices named total {total:.2f}.",
+            )
         if f is None:
             return finding("exception", "missing_evidence", "No document matches this reference, supplier and amount.")
         gbp = self._gbp(f)
@@ -228,36 +233,77 @@ class RulesEngine:
             )
         start, end = f.delivered or (f.issued, f.issued)
         if start > p.period_end or end < p.period_start:
-            return finding("exception", "wrong_period", f"Delivered {start} to {end}, outside the financial year.",
-                           "delivered")  # fmt: skip
+            return finding(
+                "exception", "wrong_period", f"Delivered {start} to {end}, outside the financial year.", "delivered"
+            )
         tol = p.tolerance_gbp
         same = sorted(self.by_doc[f.doc_id], key=lambda x: (x.posting_date, x.line_id))
         others = [x.line_id for x in same if x is not line]
         full = [x for x in same if abs(x.amount_gbp - gbp) <= tol]
         if line in full:
             if line is not full[0]:
-                return finding("exception", "duplicate", f"{full[0].line_id} already records this invoice in full.",
-                               "number", "net", related_lines=[full[0].line_id], expected_gbp=0.0)  # fmt: skip
-            return finding("supported", None, "Supplier, amount, period and customer agree.", "number", "net",
-                           "delivered", expected_gbp=gbp)  # fmt: skip
+                return finding(
+                    "exception",
+                    "duplicate",
+                    f"{full[0].line_id} already records this invoice in full.",
+                    "number",
+                    "net",
+                    related_lines=[full[0].line_id],
+                    expected_gbp=0.0,
+                )
+            return finding(
+                "supported",
+                None,
+                "Supplier, amount, period and customer agree.",
+                "number",
+                "net",
+                "delivered",
+                expected_gbp=gbp,
+            )
         if len(same) > 1 and abs(sum(x.amount_gbp for x in same) - gbp) <= tol:
-            return finding("supported", None, "Part-postings add up to the invoice.", "number", "net",
-                           related_lines=others, expected_gbp=gbp)  # fmt: skip
+            return finding(
+                "supported",
+                None,
+                "Part-postings add up to the invoice.",
+                "number",
+                "net",
+                related_lines=others,
+                expected_gbp=gbp,
+            )
         for cn in self.facts.values():
             if cn.credits and norm(cn.credits) == norm(f.number) and (less := self._gbp(cn)) is not None:
                 if abs(line.amount_gbp - (gbp - less)) <= tol:
-                    out = finding("supported", None, f"Invoice less credit note {cn.number}.", "number", "net",
-                                  expected_gbp=round(gbp - less, 2))  # fmt: skip
+                    out = finding(
+                        "supported",
+                        None,
+                        f"Invoice less credit note {cn.number}.",
+                        "number",
+                        "net",
+                        expected_gbp=round(gbp - less, 2),
+                    )
                     out.evidence.append(Evidence(doc_id=cn.doc_id, field="net", quote=cn.quotes["net"]))
                     return out
         gross = self._gbp(f, f.gross) if f.gross else None
         if gross and f.vat and abs(line.amount_gbp - gross) <= tol:
-            return finding("exception", "vat_error", "Posted at the VAT-inclusive total.", "net", "gross",
-                           expected_gbp=gbp)  # fmt: skip
+            return finding(
+                "exception", "vat_error", "Posted at the VAT-inclusive total.", "net", "gross", expected_gbp=gbp
+            )
         if f.currency != "GBP":
             rate = self.rates.rate(f.currency, f.issued)
             if min(abs(line.amount_gbp - f.net), abs(line.amount_gbp - f.net / rate)) <= tol:
-                return finding("exception", "fx_error", f"{f.currency} amount was not converted at {rate}.", "net",
-                               "issued", expected_gbp=gbp)  # fmt: skip
-        return finding("exception", "amount_mismatch", f"Ledger has {line.amount_gbp:.2f}; document supports {gbp:.2f}.",
-                       "number", "net", expected_gbp=gbp)  # fmt: skip
+                return finding(
+                    "exception",
+                    "fx_error",
+                    f"{f.currency} amount was not converted at {rate}.",
+                    "net",
+                    "issued",
+                    expected_gbp=gbp,
+                )
+        return finding(
+            "exception",
+            "amount_mismatch",
+            f"Ledger has {line.amount_gbp:.2f}, document {gbp:.2f}.",
+            "number",
+            "net",
+            expected_gbp=gbp,
+        )

@@ -160,6 +160,13 @@ class Library:
             list(pool.map(self.get, self.paths))
 
 
+def page_count(path: Path) -> int:
+    if path.suffix.lower() != ".pdf":
+        return 1
+    with _pdfium_lock:
+        return len(pdfium.PdfDocument(path))
+
+
 @lru_cache(maxsize=256)
 def page_png(path: Path, page: int, width: int = 1100) -> bytes:
     if path.suffix.lower() == ".pdf":

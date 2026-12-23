@@ -56,7 +56,14 @@ def score(findings: list[Finding], truth: dict[str, Truth]) -> dict:
         cost_usd=round(sum(f.cost_usd for f, _ in pairs), 4),
         seconds_per_line=round(sum(f.seconds for f, _ in pairs) / max(1, len(pairs)), 3),
         by_scenario={k: dict(correct=v[0], total=v[1]) for k, v in sorted(by.items())},
-        misses=[dict(line=f.line_id, scenario=t.scenario, said=f.exception_type or f.verdict,
-                     truth=t.exception_type or t.verdict) for f, t in pairs
-                if (f.verdict, f.exception_type) != (t.verdict, t.exception_type)],
-    )  # fmt: skip
+        misses=[
+            dict(
+                line=f.line_id,
+                scenario=t.scenario,
+                said=f.exception_type or f.verdict,
+                truth=t.exception_type or t.verdict,
+            )
+            for f, t in pairs
+            if (f.verdict, f.exception_type) != (t.verdict, t.exception_type)
+        ],
+    )

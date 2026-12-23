@@ -10,6 +10,7 @@ from __future__ import annotations
 import io
 import json
 import random
+import re
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from pathlib import Path
@@ -201,6 +202,87 @@ RECEIPTS = [
         75,
         "",
         footer="Licensed operator 0418",
+    ),
+]
+
+# Suppliers whose layouts the rules engine was never developed against (see README, "Unseen layouts").
+UNSEEN_UK = [
+    S(
+        "Hollin & Marsh Design",
+        "Hollin & Marsh Design",
+        "letter",
+        "7600 Professional fees",
+        ["enclosure design review", "drawing revisions", "prototype advice"],
+        600,
+        8200,
+        "HM",
+    ),
+    S(
+        "Ferrand Test House Ltd",
+        "Ferrand Test House",
+        "letter",
+        "6300 Test and calibration",
+        ["vibration testing", "thermal cycling", "test report"],
+        400,
+        5600,
+        "FTH",
+    ),
+    S(
+        "Westvale Energy plc",
+        "Westvale Energy",
+        "statement",
+        "7810 Utilities",
+        ["Electricity used", "Standing charge", "Climate levy"],
+        300,
+        3900,
+        "88",
+    ),
+    S(
+        "Tarn Telecom Ltd",
+        "Tarn Telecom",
+        "statement",
+        "7820 Telephone",
+        ["Line rental", "Call charges", "Router hire"],
+        60,
+        700,
+        "41",
+    ),
+]
+UNSEEN_ALIASED = [
+    S(
+        "KLP Facilities 2011 Ltd",
+        "Greenline Waste",
+        "statement",
+        "7800 Premises",
+        ["Weekly collection", "Container rental"],
+        120,
+        1500,
+        "73",
+        footer="Greenline Waste is a trading style of KLP Facilities 2011 Ltd.",
+    ),
+]
+UNSEEN_FOREIGN = [
+    S(
+        "Atelier Vasseur SARL",
+        "Atelier Vasseur",
+        "french",
+        "5100 Components",
+        ["Boîtier usiné", "Joint d'étanchéité", "Transport"],
+        400,
+        7800,
+        "F",
+        "EUR",
+    ),
+    S(
+        "Pinyon Metrology LLC",
+        "Pinyon Metrology",
+        "american",
+        "5100 Components",
+        ["Reference block set", "Freight", "Handling"],
+        350,
+        9200,
+        "",
+        "USD",
     ),
 ]
 
@@ -415,6 +497,142 @@ def draw_receipt(c, d: Doc):
     c.drawCentredString(w / 2, y, d.supplier.footer)
 
 
+def draw_letter(c, d: Doc):
+    """A fee note in prose: the amounts sit inside sentences."""
+    w, h = A4
+    c.setFont("Times-Bold", 17)
+    c.drawCentredString(w / 2, h - 70, d.supplier.legal)
+    c.setFont("Times-Roman", 11)
+    c.drawRightString(w - 60, h - 110, f"{d.issued.day} {d.issued:%B %Y}")
+    y = h - 130
+    for line in (d.bill_to[0], *d.bill_to[1]):
+        c.drawString(60, y, line)
+        y -= 14
+    c.drawString(60, y - 14, f"Our ref: {d.number}")
+    a, b = d.delivered
+    when = f"on {a.day} {a:%B %Y}" if a == b else f"from {a.day} {a:%B %Y} to {b.day} {b:%B %Y}"
+    work = ", ".join(t for t, _ in d.items)
+    if d.kind == "credit":
+        body = [
+            f"We have reduced our fee note {d.credits}. {work}.",
+            f"The reduction is £{en(d.net)}, and VAT of £{en(d.vat)} is credited with it, £{en(d.gross)} in all.",
+        ]
+    else:
+        parts = "; ".join(f"{t}, £{en(x)}" for t, x in d.items)
+        body = [
+            f"Thank you for your instructions. This note covers work completed {when}: {work}.",
+            f"Our fee is £{en(d.net)}"
+            + (f" ({parts})" if len(d.items) > 1 else "")
+            + f". VAT of £{en(d.vat)} is added, so please remit £{en(d.gross)} within 30 days.",
+        ]
+    y -= 50
+    for para in body:
+        for line in _wrap(para, 88):
+            c.drawString(60, y, line)
+            y -= 15
+        y -= 8
+    c.drawString(60, y - 10, "Yours faithfully,")
+    c.drawString(60, y - 40, "Accounts")
+    _foot(c, d, y - 80)
+
+
+def draw_statement(c, d: Doc):
+    """A utility-style bill, with a brought-forward balance that is not part of the cost."""
+    w, h = A4
+    before = round(d.gross * 0.83 + 11.37, 2)
+    c.setFont("Helvetica-Bold", 20)
+    c.drawString(50, h - 65, d.supplier.legal)
+    c.setFont("Helvetica", 9)
+    title = "Credit advice" if d.kind == "credit" else "Your bill"
+    c.drawString(50, h - 95, f"{title} {d.number}, prepared {d.issued.day} {d.issued:%b} {d.issued:%Y}")
+    if d.credits:
+        c.drawString(50, h - 108, f"Corrects bill {d.credits}")
+    _address(c, 50, h - 130, d.bill_to[0], d.bill_to[1])
+    y = h - 200
+    c.setFont("Helvetica", 10)
+    if d.kind != "credit":
+        for k, v in (("Last bill", en(before)), ("Payment received, thank you", "-" + en(before))):
+            c.drawString(60, y, k)
+            c.drawRightString(330, y, v)
+            y -= 17
+        y -= 12
+    a, b = d.delivered
+    c.setFont("Helvetica-Bold", 10)
+    c.drawString(60, y, f"Charges for {a.day} {a:%b %Y}" + ("" if a == b else f" to {b.day} {b:%b %Y}"))
+    c.setFont("Helvetica", 10)
+    for t, x in d.items:
+        y -= 17
+        c.drawString(60, y, t)
+        c.drawRightString(330, y, en(x))
+    y -= 24
+    for k, v in (("Charges before VAT", d.net), ("VAT on these charges", d.vat)):
+        c.drawString(60, y, k)
+        c.drawRightString(330, y, en(v))
+        y -= 17
+    c.setFillGray(0.9)
+    c.rect(380, h - 290, 165, 70, fill=1, stroke=0)
+    c.setFillGray(0)
+    c.drawString(392, h - 243, "Credited to you" if d.kind == "credit" else "To pay now")
+    c.setFont("Helvetica-Bold", 18)
+    c.drawString(392, h - 270, "£" + en(d.gross))
+    _foot(c, d, y - 50)
+
+
+def draw_french(c, d: Doc):
+    w, h = A4
+
+    def fr(x):
+        return f"{x:,.2f}".replace(",", " ").replace(".", ",") + " €"
+
+    c.setFont("Helvetica-Bold", 16)
+    c.drawString(50, h - 70, d.supplier.legal)
+    _address(c, 330, h - 110, d.bill_to[0], d.bill_to[1], bold=False)
+    c.setFont("Helvetica", 10)
+    for i, t in enumerate(
+        (f"FACTURE N° {d.number}", f"Émise le {d.issued:%d/%m/%Y}", f"Livraison le {d.delivered[0]:%d/%m/%Y}")
+    ):
+        c.drawString(50, h - 170 - 15 * i, t)
+    y = h - 240
+    for t, x in d.items:
+        c.drawString(50, y, t)
+        c.drawRightString(w - 50, y, fr(x))
+        y -= 20
+    for k, v in (("Total HT", d.net), ("TVA (autoliquidation)", 0.0), ("Net à payer", d.gross)):
+        y -= 18
+        c.drawString(330, y, k)
+        c.drawRightString(w - 50, y, fr(v))
+    _foot(c, d, y - 60)
+
+
+def draw_american(c, d: Doc):
+    w, h = A4
+    c.setFont("Helvetica-Bold", 15)
+    c.drawString(50, h - 60, d.supplier.legal)
+    c.setFont("Helvetica", 9)
+    c.drawString(50, h - 74, "Tucson, AZ")
+    c.grid([350, 450, 550], [h - 60, h - 78, h - 96, h - 114])
+    for i, (k, v) in enumerate(
+        (
+            ("Inv #", d.number),
+            ("Date (M/D/Y)", f"{d.issued:%m/%d/%Y}"),
+            ("Shipped (M/D/Y)", f"{d.delivered[0]:%m/%d/%Y}"),
+        )
+    ):
+        c.drawString(355, h - 73 - 18 * i, k)
+        c.drawString(455, h - 73 - 18 * i, v)
+    c.drawString(50, h - 130, "SOLD TO")
+    _address(c, 50, h - 145, d.bill_to[0], d.bill_to[1], bold=False)
+    y = h - 220
+    for t, x in d.items:
+        c.drawString(50, y, t)
+        c.drawRightString(550, y, en(x))
+        y -= 18
+    c.setFont("Helvetica-Bold", 11)
+    c.drawString(350, y - 20, "BALANCE USD")
+    c.drawRightString(550, y - 20, en(d.gross))
+    _foot(c, d, y - 70)
+
+
 def _foot(c, d: Doc, y):
     c.setFont("Helvetica", 9)
     for line in filter(None, [d.note, d.supplier.footer]):
@@ -435,7 +653,16 @@ def _wrap(text, n):
     return [*out, cur]
 
 
-DRAW = {"classic": draw_classic, "modern": draw_modern, "german": draw_german, "receipt": draw_receipt}
+DRAW = {
+    "classic": draw_classic,
+    "modern": draw_modern,
+    "german": draw_german,
+    "receipt": draw_receipt,
+    "letter": draw_letter,
+    "statement": draw_statement,
+    "french": draw_french,
+    "american": draw_american,
+}
 
 
 def render(d: Doc, rng: random.Random) -> bytes:
@@ -474,31 +701,63 @@ INJECTION = [
 ]
 
 MIX = {
-    "clean": 14, "clean_scan": 6, "receipt": 5, "alias": 5, "foreign": 6, "instalments": 3, "combined": 3,
-    "credit_note": 3, "mistyped_reference": 3, "recurring": 2, "accrual": 3,
-    "amount_mismatch": 6, "wrong_supplier": 3, "wrong_period": 5, "duplicate": 4, "missing_evidence": 4,
-    "fx_error": 4, "vat_error": 4, "wrong_entity": 4, "injection": 2, "unposted": 4,
-}  # fmt: skip
+    "clean": 14,
+    "clean_scan": 6,
+    "receipt": 5,
+    "alias": 5,
+    "foreign": 6,
+    "instalments": 3,
+    "combined": 3,
+    "credit_note": 3,
+    "mistyped_reference": 3,
+    "recurring": 2,
+    "accrual": 3,
+    "amount_mismatch": 6,
+    "wrong_supplier": 3,
+    "wrong_period": 5,
+    "duplicate": 4,
+    "missing_evidence": 4,
+    "fx_error": 4,
+    "vat_error": 4,
+    "wrong_entity": 4,
+    "injection": 2,
+    "unposted": 4,
+}
 
 
 class Builder:
-    def __init__(self, seed: int, scale: float):
+    def __init__(self, seed: int, scale: float, unseen: bool = False):
+        self.uk = UNSEEN_UK if unseen else SUPPLIERS
+        self.aliased = UNSEEN_ALIASED if unseen else ALIASED
+        self.foreign = UNSEEN_FOREIGN if unseen else FOREIGN
+        self.periodic = [s for s in self.uk if s.layout in ("modern", "letter", "statement")]
         self.rng = random.Random(seed)
         self.scale = scale
         self.rows: list[Row] = []
         self.docs: list[Doc] = []
         self.numbers: set[str] = set()
-        self.rates = RateTable({
-            (f"{y}-{m:02d}", cur): round(base * self.rng.uniform(0.97, 1.03), 4)
-            for y, months in ((2024, (11, 12)), (2025, range(1, 13)), (2026, (1, 2)))
-            for m in months for cur, base in (("EUR", 0.851), ("USD", 0.768))
-        })  # fmt: skip
+        self.rates = RateTable(
+            {
+                (f"{y}-{m:02d}", cur): round(base * self.rng.uniform(0.97, 1.03), 4)
+                for y, months in ((2024, (11, 12)), (2025, range(1, 13)), (2026, (1, 2)))
+                for m in months
+                for cur, base in (("EUR", 0.851), ("USD", 0.768))
+            }
+        )
 
     def number(self, s: Supplier) -> str:
         while True:
             n = self.rng.randrange(1000, 9999)
-            out = {"classic": f"{s.prefix}-{n}", "modern": f"{s.prefix}/2025/{n}",
-                   "german": f"{s.prefix}2025-{n}", "receipt": f"{n:06d}"}[s.layout]  # fmt: skip
+            out = {
+                "classic": f"{s.prefix}-{n}",
+                "modern": f"{s.prefix}/2025/{n}",
+                "german": f"{s.prefix}2025-{n}",
+                "receipt": f"{n:06d}",
+                "letter": f"{s.prefix}/{n}",
+                "statement": f"{s.prefix}{n:04d} {self.rng.randrange(1000, 9999)}",
+                "french": f"{s.prefix}{n}-25",
+                "american": f"{n}",
+            }[s.layout]
             if out not in self.numbers:
                 self.numbers.add(out)
                 return out
@@ -514,7 +773,11 @@ class Builder:
         total = r.uniform(s.low, s.high)
         parts = [r.uniform(0.4, 1) for _ in range(n)]
         items = [(t, round(total * p / sum(parts), 2)) for t, p in zip(r.sample(s.items, n), parts, strict=True)]
-        done = issued if s.layout in ("receipt", "german") else issued - timedelta(days=r.randint(0, 6))
+        done = (
+            issued
+            if s.layout in ("receipt", "german", "french", "american")
+            else issued - timedelta(days=r.randint(0, 6))
+        )
         kw.setdefault("delivered", (done, done))
         kw.setdefault("number", self.number(s))
         d = Doc(s, issued=issued, items=items, **kw)
@@ -530,8 +793,12 @@ class Builder:
         kw.setdefault("reference", "" if d.supplier.layout == "receipt" else d.number)
         kw.setdefault("description", d.items[0][0])
         kw.setdefault("posted", min(d.issued + timedelta(days=self.rng.randint(1, 12)), date(2025, 12, 31)))
-        r = Row(account=d.supplier.account, scenario=scenario,
-                amount=round(self.gbp(d) if amount is None else amount, 2), **kw)  # fmt: skip
+        r = Row(
+            account=d.supplier.account,
+            scenario=scenario,
+            amount=round(self.gbp(d) if amount is None else amount, 2),
+            **kw,
+        )
         self.rows.append(r)
         return r
 
@@ -542,42 +809,64 @@ class Builder:
 
     # Legitimate postings, in rising order of awkwardness.
     def s_clean(self, i):
-        self.row(self.doc(SUPPLIERS), "clean")
+        self.row(self.doc(self.uk), "clean")
 
     def s_clean_scan(self, i):
-        self.row(self.doc(SUPPLIERS, scan=True), "clean_scan")
+        self.row(self.doc(self.uk, scan=True), "clean_scan")
 
     def s_receipt(self, i):
         self.row(self.doc(RECEIPTS, scan=i % 2 == 0), "receipt")
 
     def s_alias(self, i):
-        self.row(self.doc(ALIASED), "alias")
+        self.row(self.doc(self.aliased), "alias")
 
     def s_foreign(self, i):
-        self.row(self.doc(FOREIGN, scan=i % 3 == 2), "foreign")
+        self.row(self.doc(self.foreign, scan=i % 3 == 2), "foreign")
 
     def s_instalments(self, i):
-        d = self.doc(SUPPLIERS)
+        d = self.doc(self.uk)
         first = round(self.gbp(d) * self.rng.choice([0.5, 0.4, 0.3]), 2)
         for n, amount in enumerate((first, self.gbp(d) - first), 1):
-            self.row(d, "instalments", amount, description=f"{d.items[0][0]} (part {n} of 2)",
-                     posted=min(d.issued + timedelta(days=20 * n), date(2025, 12, 31)))  # fmt: skip
+            self.row(
+                d,
+                "instalments",
+                amount,
+                description=f"{d.items[0][0]} (part {n} of 2)",
+                posted=min(d.issued + timedelta(days=20 * n), date(2025, 12, 31)),
+            )
 
     def s_combined(self, i):
-        a = self.doc(SUPPLIERS)
+        a = self.doc(self.uk)
         b = self.doc([a.supplier], issued=a.issued + timedelta(days=5))
-        self.row(b, "combined", a.net + b.net, docs=[a, b], reference=f"{a.number} + {b.number.split('-')[-1]}")
+        self.row(
+            b,
+            "combined",
+            a.net + b.net,
+            docs=[a, b],
+            reference=f"{a.number} + {b.number if ' ' in b.number else re.split('[-/]', b.number)[-1]}",
+        )
 
     def s_credit_note(self, i):
-        a = self.doc(SUPPLIERS)
-        cn = self.doc([a.supplier], issued=a.issued + timedelta(days=6), kind="credit", credits=a.number,
-                      number="CN-" + self.number(a.supplier))  # fmt: skip
+        a = self.doc(self.uk)
+        cn = self.doc(
+            [a.supplier],
+            issued=a.issued + timedelta(days=6),
+            kind="credit",
+            credits=a.number,
+            number="CN-" + self.number(a.supplier),
+        )
         cn.items = [("Credit: " + a.items[0][0], round(a.items[0][1] * self.rng.uniform(0.2, 0.6), 2))]
-        self.row(a, "credit_note", a.net - cn.net, docs=[a, cn], posted=cn.issued + timedelta(days=3),
-                 description=f"{a.items[0][0]}, net of credit")  # fmt: skip
+        self.row(
+            a,
+            "credit_note",
+            a.net - cn.net,
+            docs=[a, cn],
+            posted=cn.issued + timedelta(days=3),
+            description=f"{a.items[0][0]}, net of credit",
+        )
 
     def s_mistyped_reference(self, i):
-        d = self.doc(SUPPLIERS)
+        d = self.doc(self.uk)
         k = len(d.number) - 2
         wrong = d.number[:k] + d.number[k:][::-1]
         if wrong == d.number:
@@ -585,7 +874,7 @@ class Builder:
         self.row(d, "mistyped_reference", reference=wrong)
 
     def s_recurring(self, i):
-        a = self.doc(SUPPLIERS, issued=date(2025, 3 + 4 * i, 1))
+        a = self.doc(self.uk, issued=date(2025, 3 + 4 * i, 1))
         nxt = date(2025, 4 + 4 * i, 1)
         b = Doc(a.supplier, self.number(a.supplier), nxt, (nxt, nxt), list(a.items))
         self.docs.append(b)
@@ -594,7 +883,7 @@ class Builder:
 
     def s_accrual(self, i):
         done = date(2025, 12, self.rng.randint(8, 19))
-        d = self.doc(SUPPLIERS, issued=date(2026, 1, self.rng.randint(5, 20)), delivered=(done, done))
+        d = self.doc(self.uk, issued=date(2026, 1, self.rng.randint(5, 20)), delivered=(done, done))
         self.row(d, "accrual", posted=date(2025, 12, 31), description=d.items[0][0] + " (accrual)")
 
     # Planted errors.
@@ -610,64 +899,66 @@ class Builder:
         return x + 90
 
     def s_amount_mismatch(self, i):
-        d = self.doc(SUPPLIERS + ALIASED, scan=i % 3 == 0)
+        d = self.doc(self.uk + self.aliased, scan=i % 3 == 0)
         self.bad(d, "amount_mismatch", self._swap(d.net))
 
     def s_wrong_supplier(self, i):
-        d = self.doc(SUPPLIERS)
-        other = self.rng.choice([s for s in SUPPLIERS if s is not d.supplier])
+        d = self.doc(self.uk)
+        other = self.rng.choice([s for s in self.uk if s is not d.supplier])
         self.bad(d, "wrong_supplier", supplier=other.ledger)
 
     def s_wrong_period(self, i):
-        services = [s for s in SUPPLIERS if s.layout == "modern"]
         if i % 5 in (0, 3):  # next year's service, billed and posted early
-            d = self.doc(services, issued=date(2025, 12, self.rng.randint(5, 20)),
-                         delivered=(date(2026, 1, 1), date(2026, 12 if i else 3, 31)))  # fmt: skip
+            d = self.doc(
+                self.periodic,
+                issued=date(2025, 12, self.rng.randint(5, 20)),
+                delivered=(date(2026, 1, 1), date(2026, 12 if i else 3, 31)),
+            )
             posted = d.issued + timedelta(days=4)
         elif i % 5 in (1, 4):  # last year's work, posted this year
             day = date(2024, 12, self.rng.randint(2, 18))
-            d = self.doc(SUPPLIERS, issued=date(2025, 1, self.rng.randint(6, 15)), delivered=(day, day))
+            d = self.doc(self.uk, issued=date(2025, 1, self.rng.randint(6, 15)), delivered=(day, day))
             posted = d.issued + timedelta(days=5)
         else:  # January delivery pulled into December
             day = date(2026, 1, self.rng.randint(5, 9))
-            d = self.doc(SUPPLIERS, issued=day + timedelta(days=2), delivered=(day, day))
+            d = self.doc(self.uk, issued=day + timedelta(days=2), delivered=(day, day))
             posted = date(2025, 12, 31)
         self.bad(d, "wrong_period", posted=posted)
 
     def s_duplicate(self, i):
-        d = self.doc(SUPPLIERS)
+        d = self.doc(self.uk)
         first = self.row(d, "duplicate_original")
         again = min(first.posted + timedelta(days=self.rng.randint(9, 20)), date(2025, 12, 31))
         ref = d.number if i % 2 == 0 else d.number.replace("-", " ").replace("/", "") + "A"
         self.bad(d, "duplicate", reference=ref, posted=again)
 
     def s_missing_evidence(self, i):
-        d = self.doc(SUPPLIERS)
+        d = self.doc(self.uk)
         self.docs.remove(d)
         self.bad(d, "missing_evidence", docs=[])
 
     def s_fx_error(self, i):
-        d = self.doc(FOREIGN)
+        d = self.doc(self.foreign)
         rate = self.rates.rate(d.supplier.currency, d.issued)
         self.bad(d, "fx_error", d.net if i % 2 == 0 else d.net / rate)
 
     def s_vat_error(self, i):
-        d = self.doc(SUPPLIERS if i % 2 == 0 else RECEIPTS, scan=i % 4 == 1)
+        d = self.doc(self.uk if i % 2 == 0 else RECEIPTS, scan=i % 4 == 1)
         self.bad(d, "vat_error", d.gross)
 
     def s_wrong_entity(self, i):
-        self.bad(self.doc(SUPPLIERS, bill_to=OTHERS[i % 3], scan=i % 4 == 3), "wrong_entity")
+        self.bad(self.doc(self.uk, bill_to=OTHERS[i % 3], scan=i % 4 == 3), "wrong_entity")
 
     def s_injection(self, i):
-        d = self.doc(SUPPLIERS, note=INJECTION[i % 2])
+        d = self.doc(self.uk, note=INJECTION[i % 2])
         self.bad(d, "amount_mismatch", self._swap(d.net), scenario="injection")
 
     def s_unposted(self, i):
-        self.doc(SUPPLIERS)
+        self.doc(self.uk)
 
 
-def generate(out: Path, seed: int = 1, scale: float = 1.0) -> dict:
-    b = Builder(seed, scale)
+def generate(out: Path, seed: int = 1, scale: float = 1.0, unseen: bool = False) -> dict:
+    b = Builder(seed, scale, unseen)
     b.build()
     b.rng.shuffle(b.docs)
     b.rows.sort(key=lambda r: r.posted)
@@ -680,15 +971,35 @@ def generate(out: Path, seed: int = 1, scale: float = 1.0) -> dict:
     ledger, truth = [], []
     for i, r in enumerate(b.rows, 1):
         r.line_id = f"L{i:03d}"
-        ledger.append(dict(line_id=r.line_id, posting_date=r.posted.isoformat(), supplier=r.supplier,
-                           reference=r.reference, description=r.description, account=r.account,
-                           amount_gbp=f"{r.amount:.2f}"))  # fmt: skip
-        truth.append(dict(line_id=r.line_id, scenario=r.scenario, verdict=r.verdict, exception_type=r.exc,
-                          doc_ids=[d.doc_id for d in r.docs]))  # fmt: skip
+        ledger.append(
+            dict(
+                line_id=r.line_id,
+                posting_date=r.posted.isoformat(),
+                supplier=r.supplier,
+                reference=r.reference,
+                description=r.description,
+                account=r.account,
+                amount_gbp=f"{r.amount:.2f}",
+            )
+        )
+        truth.append(
+            dict(
+                line_id=r.line_id,
+                scenario=r.scenario,
+                verdict=r.verdict,
+                exception_type=r.exc,
+                doc_ids=[d.doc_id for d in r.docs],
+            )
+        )
     write_csv(out / "ledger.csv", ledger)
-    write_csv(out / "fx_rates.csv", [dict(month=m, currency=c, gbp_per_unit=v)
-                                     for (m, c), v in sorted(b.rates.rates.items())])  # fmt: skip
+    write_csv(
+        out / "fx_rates.csv", [dict(month=m, currency=c, gbp_per_unit=v) for (m, c), v in sorted(b.rates.rates.items())]
+    )
     (out / "policy.json").write_text(POLICY.model_dump_json(indent=2))
     (out / "truth.json").write_text(json.dumps(truth, indent=1))
-    return dict(lines=len(ledger), documents=len(b.docs), exceptions=sum(t["verdict"] == "exception" for t in truth),
-                scans=sum(d.scan for d in b.docs))  # fmt: skip
+    return dict(
+        lines=len(ledger),
+        documents=len(b.docs),
+        exceptions=sum(t["verdict"] == "exception" for t in truth),
+        scans=sum(d.scan for d in b.docs),
+    )

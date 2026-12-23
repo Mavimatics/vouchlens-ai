@@ -111,3 +111,7 @@ Every call's cost, tokens, time and failure is stored and shown at `/api/metrics
 - Running the agent sends documents to Anthropic or OpenAI. OpenAI requests are sent with storage turned off. Do not use client data without permission to do so.
 - The default model, Claude Opus 5.6, requires 30-day data retention.
 - It covers expense vouching only. It does not look for costs missing from the ledger.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

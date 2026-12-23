@@ -3,6 +3,7 @@ name = "vouchlens"
 version = "0.1.0"
 description = "An evidence-first agent for audit expense vouching"
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.11"
 dependencies = [
   "anthropic>=2.25,<3",

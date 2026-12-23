@@ -6,6 +6,7 @@ import argparse
 import json
 import sys
 import time
+from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -81,10 +82,13 @@ def evaluate(a) -> int:
             / f"{a.engine if a.engine == 'rules' else a.model}-{name}{'' if a.scale == 1 else f'-x{a.scale:g}'}.json"
         )
         out.write_text(json.dumps(meta | s, indent=1) + "\n")
-        # Every finding too, so a surprising score can be explained without paying for another run.
-        detail = a.data / "findings" / out.name
-        detail.parent.mkdir(parents=True, exist_ok=True)
-        detail.write_text(json.dumps([f.model_dump(mode="json") for f in findings], indent=1) + "\n")
+        # The whole run too, so a surprising score can be explained, or the run shown, without paying again.
+        saved = a.data / "runs" / out.name
+        saved.parent.mkdir(parents=True, exist_ok=True)
+        record = dict(
+            meta=meta, findings=[f.model_dump(mode="json") for f in findings], calls=[asdict(c) for c in meter.calls]
+        )
+        saved.write_text(json.dumps(record, indent=1) + "\n")
         print(f"  saved                   {out}")
     return 0
 

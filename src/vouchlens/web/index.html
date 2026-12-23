@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
-<title>Tickmark</title>
+<title>VouchLens AI</title>
 <style>
 :root{--ink:#14171a;--soft:#5c646b;--rule:#c9d0d4;--paper:#fbfcfc;--sheet:#fff;--signal:#d63a0a;--wash:#fdeee8;--sel:#eaf0f2;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
@@ -20,6 +20,7 @@ header{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px
 h1{font-size:17px;margin:0 8px 0 0;font-weight:700;letter-spacing:-.01em}
 header select{max-width:300px}
 .grow{flex:1}
+#demo{flex-basis:100%;margin:0;max-width:110ch}
 #strip{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--ink);min-height:0}
 #strip div{padding:8px 16px;border-right:1px solid var(--rule)}
 #strip b{display:block;font:500 17px/1.2 var(--mono)}
@@ -71,15 +72,15 @@ dialog h2{margin:0 0 12px;font-size:19px}
 </head>
 <body>
 <header>
-  <h1>Tickmark</h1>
+  <h1>VouchLens AI</h1>
   <select id="eng" aria-label="Engagement"></select>
   <select id="run" aria-label="Run"></select>
   <span class="grow"></span>
-  <span id="demo" hidden>Recorded demo. To run the agent, install Tickmark and use your own API key.</span>
   <button id="add">Add engagement</button>
   <button id="rules">Run rules</button>
   <button id="agent" class="go">Run agent</button>
   <button id="csv">Export CSV</button>
+  <p id="demo" hidden></p>
 </header>
 <section id="strip" aria-live="polite" aria-label="Run summary"></section>
 <main>
@@ -122,7 +123,10 @@ let engs=[],data=null,filter="all",sel=null,quote=0,readOnly=false,timer;
 function el(tag,props={},...kids){const n=document.createElement(tag);
   for(const[k,v]of Object.entries(props)){if(k==="class")n.className=v;else if(k in n&&k!=="list")n[k]=v;else n.setAttribute(k,v)}
   n.append(...kids.filter(k=>k!=null));return n}
-async function api(path,opt){const r=await fetch("/api"+path,opt);const b=await r.json().catch(()=>({}));
+// The hosted demo has no server: saved.js holds the answers instead.
+const saved=window.SAVED;
+async function api(path,opt){if(saved)return path.startsWith("/runs/")?saved.runs[path.slice(6)]:saved[path.slice(1)];
+  const r=await fetch("/api"+path,opt);const b=await r.json().catch(()=>({}));
   if(!r.ok){const d=b.detail;throw Error(Array.isArray(d)?d.map(x=>x.msg.replace(/^Value error, /,"")).join(". "):d||"Request failed ("+r.status+")")}return b}
 const post=(p,b)=>api(p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
 const label=f=>NAMES[f.exception_type||f.verdict];
@@ -138,7 +142,7 @@ function loadRuns(rid){
   $("#run").replaceChildren(...runs.map(r=>el("option",{value:r.id,textContent:(r.engine==="agent"?"Agent":"Rules only")+(r.id.startsWith("recorded-")?" (recorded)":"")+", "+
     new Date(r.started*1000).toLocaleString([],{dateStyle:"medium",timeStyle:"short"})})));
   $("#run").hidden=!runs.length;$("#csv").disabled=!runs.length;
-  $("#rules").disabled=$("#agent").disabled=!e;for(const b of["#rules","#agent","#add"])$(b).hidden=readOnly;$("#demo").hidden=!readOnly;
+  $("#rules").disabled=$("#agent").disabled=!e;for(const b of["#rules","#agent","#add"])$(b).hidden=readOnly;
   if(rid)$("#run").value=rid;
   sel=null;runs.length?loadRun():(data=null,draw())}
 async function loadRun(){
@@ -185,7 +189,7 @@ function drawCase(){
     el("q",{textContent:e.quote}),el("small",{textContent:e.doc_id+", page "+e.page+(e.field?", "+e.field:"")+": "+(FOUND[e.located]||"")}))));
   if(!f.evidence.length)kids.push(el("p",{style:"color:var(--soft)",textContent:"No document is cited."}));
   for(const c of f.checks)kids.push(el("p",{style:"margin:6px 0 0;font-size:13px",textContent:c}));
-  kids.push(el("h3",{textContent:"Your decision"}));
+  if(!readOnly||x.reviews.length)kids.push(el("h3",{textContent:readOnly?"Decisions":"Your decision"}));
   if(x.reviews.length)kids.push(el("ul",{class:"log"},...x.reviews.map(r=>el("li",{textContent:r.reviewer+(r.decision==="agree"?" agreed":" changed this to "+NAMES[r.exception_type||r.verdict])+
     " on "+new Date(r.at*1000).toLocaleString([],{dateStyle:"medium",timeStyle:"short"})+(r.note?": "+r.note:"")}))));
   if(!readOnly)kids.push(reviewForm(l.line_id,f));
@@ -207,7 +211,7 @@ function reviewForm(id,f){
 function drawPage(f){
   const v=$("#viewer"),e=f.evidence[quote]||f.evidence[0];
   if(!e||e.located==="not_found"&&!e.doc_id){v.replaceChildren();return}
-  const img=el("img",{alt:"Page "+e.page+" of "+e.doc_id,src:`/api/engagements/${data.engagement.id}/documents/${encodeURIComponent(e.doc_id)}/pages/${e.page}.png`});
+  const img=el("img",{alt:"Page "+e.page+" of "+e.doc_id,src:saved?`pages/${e.doc_id}-${e.page}.png`:`/api/engagements/${data.engagement.id}/documents/${encodeURIComponent(e.doc_id)}/pages/${e.page}.png`});
   const sheet=el("div",{id:"sheet"},img);
   img.onerror=()=>sheet.replaceChildren(el("p",{class:"empty",textContent:"This page could not be shown."}));
   for(const o of f.evidence)if(o.doc_id===e.doc_id&&o.page===e.page)for(const[l,t,r,b]of o.boxes){
@@ -216,7 +220,7 @@ function drawPage(f){
   v.replaceChildren(el("div",{class:"cap"},el("span",{textContent:e.doc_id+", page "+e.page})),sheet)}
 
 $("#eng").onchange=()=>loadRuns();$("#run").onchange=()=>{sel=null;quote=0;loadRun()};
-$("#csv").onclick=()=>location.assign(`/api/runs/${$("#run").value}/export.csv`);
+$("#csv").onclick=()=>location.assign(saved?$("#run").value+".csv":`/api/runs/${$("#run").value}/export.csv`);
 async function start(engine,more={}){const e=$("#eng").value,r=await post(`/engagements/${e}/runs`,{engine,...more});await loadEngagements(e,r.id)}
 $("#rules").onclick=()=>start("rules").catch(e=>alert(e.message));
 $("#agent").onclick=()=>$("#confirm").showModal();$("#add").onclick=()=>$("#new").showModal();
@@ -230,7 +234,10 @@ $("#confirm").addEventListener("close",()=>$("#confirm form").reset());
 dialog("#new",async fd=>{const e=await api("/engagements",{method:"POST",body:fd});await loadEngagements(e.id)});
 addEventListener("keydown",e=>{if(e.target.matches("input,textarea,select")||!["j","k"].includes(e.key)||e.metaKey||e.ctrlKey)return;
   const v=visible(),i=v.findIndex(x=>x.line.line_id===sel),n=v[i+(e.key==="j"?1:-1)];if(n){sel=n.line.line_id;quote=0;drawList();drawCase()}});
-api("/health").then(h=>{readOnly=h.read_only;$("#confirm select").replaceChildren(...Object.entries(h.models).map(([p,m])=>
+api("/health").then(h=>{readOnly=h.read_only;
+  if(readOnly){const p=$("#demo");p.hidden=false;p.append("An AI agent checked these expenses against their invoices. This is a recording, and every company in it is invented. "+
+      "Pick a line to see the words it relied on, or switch the run to “Rules only” to compare. ");
+    if(saved&&saved.code)p.append(el("a",{href:saved.code,textContent:"Get the code"})," to run it yourself with your own API key.")}$("#confirm select").replaceChildren(...Object.entries(h.models).map(([p,m])=>
   el("option",{value:p,textContent:(p==="openai"?"OpenAI":"Claude")+" ("+m+")"})));return loadEngagements()}).catch(e=>$("#strip").replaceChildren(el("div",{class:"flag",textContent:"The server did not answer: "+e.message})));
 </script>
 </body>

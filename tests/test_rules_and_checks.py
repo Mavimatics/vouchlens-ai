@@ -3,12 +3,12 @@ from datetime import date
 
 import pytest
 
-from tickmark.documents import Library, Page, Word, locate
-from tickmark.evaluate import read_truth, score, wilson
-from tickmark.models import Evidence, Finding, Policy, RateTable, read_ledger
-from tickmark.rules import parse_money
-from tickmark.runner import run
-from tickmark.verify import verify
+from vouchlens.documents import Library, Page, Word, locate
+from vouchlens.evaluate import read_truth, score, wilson
+from vouchlens.models import Evidence, Finding, Policy, RateTable, read_ledger
+from vouchlens.rules import parse_money
+from vouchlens.runner import run
+from vouchlens.verify import verify
 
 
 def words(*texts):

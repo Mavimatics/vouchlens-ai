@@ -15,6 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 from statistics import quantiles
+from types import SimpleNamespace
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
@@ -30,7 +31,7 @@ from .providers import client_for
 from .runner import run as run_engine
 from .store import Store
 
-log = logging.getLogger("tickmark")
+log = logging.getLogger("vouchlens")
 MODELS = {"anthropic": "claude-opus-5-6", "openai": "gpt-6.2-sol"}
 MAX_FILE, MAX_FILES = 20 * 1024 * 1024, 500
 
@@ -88,11 +89,11 @@ def call_stats(calls: list[dict]) -> dict:
 
 def create_app(data: Path, read_only: bool | None = None) -> FastAPI:
     data = data.resolve()
-    store = Store(data / "tickmark.db")
+    store = Store(data / "vouchlens.db")
     jobs = ThreadPoolExecutor(1)  # one run at a time keeps spending and rate limits predictable
     if read_only is None:
-        read_only = os.environ.get("TICKMARK_READ_ONLY", "") == "1"
-    app = FastAPI(title="Tickmark", version=__version__)
+        read_only = os.environ.get("VOUCHLENS_READ_ONLY", "") == "1"
+    app = FastAPI(title="VouchLens AI", version=__version__)
     app.state.store = store
 
     @app.exception_handler(RequestValidationError)
@@ -329,7 +330,7 @@ def create_app(data: Path, read_only: bool | None = None) -> FastAPI:
         return Response(
             buf.getvalue(),
             media_type="text/csv",
-            headers={"Content-Disposition": f'attachment; filename="tickmark-{rid}.csv"'},
+            headers={"Content-Disposition": f'attachment; filename="vouchlens-{rid}.csv"'},
         )
 
     @app.get("/api/engagements/{eid}/documents/{doc_id}/pages/{page}.png")
@@ -356,6 +357,7 @@ def create_app(data: Path, read_only: bool | None = None) -> FastAPI:
             **call_stats(store.calls()),
         )
 
+    app.state.views = SimpleNamespace(engagements=engagements, run=show, export=export)  # for the static site
     return app
 
 

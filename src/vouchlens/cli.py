@@ -1,4 +1,4 @@
-"""Command line: tickmark demo | serve | generate | evaluate."""
+"""Command line: vouchlens demo | serve | site | generate | evaluate."""
 
 from __future__ import annotations
 
@@ -70,7 +70,7 @@ def evaluate(a) -> int:
             engine=a.engine,
             set=name,
             scale=a.scale,
-            tickmark=__version__,
+            vouchlens=__version__,
             model=a.model if a.engine == "agent" else None,
             effort=a.effort if a.engine == "agent" else None,
             at=datetime.now(UTC).isoformat(timespec="seconds"),
@@ -119,13 +119,13 @@ def serve(a) -> int:
     app = create_app(a.data)
     if a.command == "demo":
         load_demo(app.state.store, a.data)
-    print(f"Tickmark is at http://{a.host}:{a.port}")
+    print(f"VouchLens AI is at http://{a.host}:{a.port}")
     uvicorn.run(app, host=a.host, port=a.port, log_level="warning")
     return 0
 
 
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(prog="tickmark", description=__doc__)
+    p = argparse.ArgumentParser(prog="vouchlens", description=__doc__)
     p.add_argument("--data", type=Path, default=Path("data"))
     sub = p.add_subparsers(dest="command", required=True)
     for name, about in (
@@ -135,6 +135,9 @@ def main(argv=None) -> int:
         c = sub.add_parser(name, help=about)
         c.add_argument("--host", default="127.0.0.1")
         c.add_argument("--port", type=int, default=8000)
+    c = sub.add_parser("site", help="write the recorded demo as plain files for static hosting")
+    c.add_argument("out", type=Path)
+    c.add_argument("--code", default="", help="address of the source code, linked from the page")
     c = sub.add_parser("generate", help="write a synthetic engagement folder")
     c.add_argument("out", type=Path)
     c.add_argument("--seed", type=int, default=1)
@@ -150,6 +153,11 @@ def main(argv=None) -> int:
     c.add_argument("--workers", type=int, default=4)
     c.add_argument("--results", type=Path, default=Path("results"))
     a = p.parse_args(argv)
+    if a.command == "site":
+        from .site import build
+
+        print(f"Wrote {a.out} with {build(a.out, a.code)} document pages")
+        return 0
     if a.command == "generate":
         print(generate(a.out, a.seed, a.scale, a.unseen))
         return 0

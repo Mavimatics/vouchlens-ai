@@ -1,7 +1,7 @@
 """Drives the real SDK and agent loop against a scripted HTTP server.
 
 These tests check plumbing and guardrails. They say nothing about how well a model vouches;
-only `tickmark evaluate --engine agent` measures that.
+only `vouchlens evaluate --engine agent` measures that.
 """
 
 import json
@@ -12,12 +12,12 @@ import httpx2
 import openai
 import pytest
 
-from tickmark.agent import Card
-from tickmark.evaluate import read_truth
-from tickmark.meter import PRICES
-from tickmark.models import read_ledger
-from tickmark.providers import RunAborted, openai_key
-from tickmark.runner import run
+from vouchlens.agent import Card
+from vouchlens.evaluate import read_truth
+from vouchlens.meter import PRICES
+from vouchlens.models import read_ledger
+from vouchlens.providers import RunAborted, openai_key
+from vouchlens.runner import run
 
 CARD = Card(
     kind="invoice",
@@ -253,7 +253,7 @@ def test_running_out_of_openai_credit_stops_the_run(one):
 
 
 def test_openai_key_comes_from_the_environment_or_a_private_file(tmp_path, monkeypatch):
-    monkeypatch.setattr("tickmark.providers.KEY_FILE", tmp_path / "key")
+    monkeypatch.setattr("vouchlens.providers.KEY_FILE", tmp_path / "key")
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     with pytest.raises(RunAborted, match="no OpenAI key"):
         openai_key()

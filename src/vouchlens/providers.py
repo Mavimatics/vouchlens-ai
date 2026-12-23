@@ -16,7 +16,7 @@ import anthropic
 import openai
 from pydantic import BaseModel
 
-KEY_FILE = Path("~/.config/tickmark/openai_key")
+KEY_FILE = Path("~/.config/vouchlens/openai_key")
 
 
 class RunAborted(RuntimeError):

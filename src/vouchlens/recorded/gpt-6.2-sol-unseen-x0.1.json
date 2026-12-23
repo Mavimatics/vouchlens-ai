@@ -3,7 +3,7 @@
   "engine": "agent",
   "set": "unseen",
   "scale": 0.1,
-  "tickmark": "0.1.0",
+  "vouchlens": "0.1.0",
   "model": "gpt-6.2-sol",
   "effort": "medium",
   "at": "2026-12-23T16:36:31+00:00",

@@ -1,11 +1,12 @@
 import copy
+import json
 
 import pytest
 
-from tickmark.cli import load_demo
-from tickmark.replay import load_recording, recordings
-from tickmark.runner import run
-from tickmark.store import Store
+from vouchlens.cli import load_demo
+from vouchlens.replay import load_recording, recordings
+from vouchlens.runner import run
+from vouchlens.store import Store
 
 
 @pytest.fixture(scope="module")
@@ -37,3 +38,20 @@ def test_the_shipped_recording_still_fits_the_demo(tmp_path):
     load_demo(store, tmp_path)
     assert recordings()
     assert store.all("select id from runs where status='finished'")
+
+
+def test_the_static_site_holds_everything_it_shows(tmp_path):
+    from vouchlens.site import build
+
+    out = tmp_path / "site"
+    build(out, "https://example.com/code")
+    saved = json.loads((out / "saved.js").read_text().removeprefix("window.SAVED = ").rstrip(";\n"))
+    runs = saved["engagements"][0]["runs"]
+    assert [r["engine"] for r in runs] == ["agent", "rules"]
+    for r in runs:
+        lines = saved["runs"][r["id"]]["lines"]
+        assert len(lines) == r["total"] and (out / f"{r['id']}.csv").exists()
+        assert all(
+            (out / "pages" / f"{e['doc_id']}-{e['page']}.png").exists() for x in lines for e in x["finding"]["evidence"]
+        )
+    assert 'src="saved.js"' in (out / "index.html").read_text()

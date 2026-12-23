@@ -1,6 +1,6 @@
 import pytest
 
-from tickmark.synth import generate
+from vouchlens.synth import generate
 
 
 @pytest.fixture(scope="session")

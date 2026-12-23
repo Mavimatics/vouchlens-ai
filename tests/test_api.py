@@ -6,8 +6,8 @@ import httpx2
 import pytest
 from fastapi.testclient import TestClient
 
-from tickmark.api import _cell, create_app
-from tickmark.providers import RunAborted, client_for
+from vouchlens.api import _cell, create_app
+from vouchlens.providers import RunAborted, client_for
 
 
 def upload(folder, **change):
@@ -109,7 +109,7 @@ def owner_keys(monkeypatch, tmp_path):
         monkeypatch.setenv(name, "https://owner-proxy.example")
     saved = tmp_path / "openai_key"
     saved.write_text(OWNER)
-    monkeypatch.setattr("tickmark.providers.KEY_FILE", saved)
+    monkeypatch.setattr("vouchlens.providers.KEY_FILE", saved)
 
 
 @pytest.fixture

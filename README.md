@@ -1,6 +1,6 @@
-# Tickmark
+# VouchLens AI
 
-Tickmark vouches expenses. Give it a ledger and a folder of invoices, and for each ledger line it finds the
+VouchLens AI vouches expenses. Give it a ledger and a folder of invoices, and for each ledger line it finds the
 document behind the expense, checks supplier, amount, tax, currency, period and customer, and shows the exact
 words it relied on. A person agrees or overrides. Nothing is final until they do.
 
@@ -47,16 +47,18 @@ rules know, there is no real difference, and the rules are free. The full 98-lin
 
 ## Run it
 
-`tickmark demo` opens on the recorded agent run from the unseen-layout test, so it can be explored without an API key.
+`vouchlens demo` opens on the recorded agent run from the unseen-layout test, so it can be explored without an API key.
 The recording is checked against the documents each time it is first loaded.
+
+`vouchlens site <folder>` writes that recording as plain files, which is how the public demo is hosted: no server, no key.
 
 Needs Python 3.11+, [uv](https://docs.astral.sh/uv/) and, for scans in the rules engine, Tesseract
 (`brew install tesseract` or `apt install tesseract-ocr`).
 
 ```bash
 uv sync
-uv run tickmark demo                        # http://127.0.0.1:8000, API docs at /docs
-uv run tickmark evaluate --engine rules     # free, under a minute
+uv run vouchlens demo                        # http://127.0.0.1:8000, API docs at /docs
+uv run vouchlens evaluate --engine rules     # free, under a minute
 uv run pytest
 ```
 
@@ -65,14 +67,14 @@ key saved on the machine. The commands below do, because you start them yourself
 
 ```bash
 ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
-uv run tickmark evaluate --engine agent --set dev --scale 0.1 --budget 1   # small trial
-uv run tickmark evaluate --engine agent --budget 5                         # both test sets, $5 cap each
+uv run vouchlens evaluate --engine agent --set dev --scale 0.1 --budget 1   # small trial
+uv run vouchlens evaluate --engine agent --budget 5                         # both test sets, $5 cap each
 ```
 
-With OpenAI, set `OPENAI_API_KEY` or save the key in `~/.config/tickmark/openai_key`, then name the model:
+With OpenAI, set `OPENAI_API_KEY` or save the key in `~/.config/vouchlens/openai_key`, then name the model:
 
 ```bash
-uv run tickmark evaluate --engine agent --model gpt-6.2-sol --set dev --scale 0.1 --budget 1
+uv run vouchlens evaluate --engine agent --model gpt-6.2-sol --set dev --scale 0.1 --budget 1
 ```
 
 Models and prices are listed in `meter.py`. A model without a price is refused, because the cap depends on it.

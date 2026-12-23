@@ -4,6 +4,8 @@ VouchLens AI vouches expenses. Give it a ledger and a folder of invoices, and fo
 document behind the expense, checks supplier, amount, tax, currency, period and customer, and shows the exact
 words it relied on. A person agrees or overrides. Nothing is final until they do.
 
+**[See the recorded demo](https://mavimatics.github.io/vouchlens-ai/)**: an agent run on invented data, with nothing to install.
+
 It has two engines that share the same checks, screen and scoring:
 
 - **Rules**: label parsing, OCR, reference matching and arithmetic. No model calls.

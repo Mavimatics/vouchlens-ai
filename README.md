@@ -22,9 +22,13 @@ Ranges are 95% Wilson intervals.
 | Rules, unseen layouts | 36/36 (90 to 100%) | 6/36 | 58/62, 93.5% (85 to 97%) |
 | Agent, both sets | not measured yet | | |
 
+The agent has had one small trial, on 23 lines from the `dev` set with GPT-6.2 Sol (December 2026). It caught and named
+9 of 9 errors with 0 of 14 false alarms, for $0.63. The rules scored 9 of 9 and 1 of 14 on the same lines. That shows
+the agent works. It is too small, and too familiar to the rules, to show which is better.
+
 The rules never clear a bad line, but on layouts they were not written for they reject almost everything, which
 hands the whole job back to the auditor. Whether the agent does better is the question this project is set up to
-answer. Its row stays empty until it has been run.
+answer. Its row stays empty until the full sets have been run.
 
 ### How far to trust these numbers
 

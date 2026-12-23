@@ -6,10 +6,11 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from .agent import MODEL, AgentEngine, RunAborted
+from .agent import MODEL, AgentEngine
 from .documents import Library
 from .meter import Meter
 from .models import Finding, Policy, RateTable, read_ledger
+from .providers import RunAborted
 from .rules import RulesEngine
 from .verify import describe, verify
 

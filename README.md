@@ -7,7 +7,7 @@ words it relied on. A person agrees or overrides. Nothing is final until they do
 It has two engines that share the same checks, screen and scoring:
 
 - **Rules**: label parsing, OCR, reference matching and arithmetic. No model calls.
-- **Agent**: Claude reads the documents and investigates each line with tools.
+- **Agent**: a model reads the documents and investigates each line with tools. Claude and OpenAI models both work.
 
 All companies and documents in this repository are invented.
 
@@ -45,13 +45,22 @@ uv run tickmark evaluate --engine rules     # free, under a minute
 uv run pytest
 ```
 
-The agent needs Claude API access and costs money:
+The agent needs access to a model API and costs money. With Claude, the default:
 
 ```bash
 ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
 uv run tickmark evaluate --engine agent --set dev --scale 0.1 --budget 1   # small trial
 uv run tickmark evaluate --engine agent --budget 5                         # both test sets, $5 cap each
 ```
+
+With OpenAI, set `OPENAI_API_KEY` or save the key in `~/.config/tickmark/openai_key`, then name the model:
+
+```bash
+uv run tickmark evaluate --engine agent --model gpt-6.2-sol --set dev --scale 0.1 --budget 1
+TICKMARK_MODEL=gpt-6.2-sol uv run tickmark demo
+```
+
+Models and prices are listed in `meter.py`. A model without a price is refused, because the cap depends on it.
 
 ## How the agent works
 
@@ -61,8 +70,8 @@ uv run tickmark evaluate --engine agent --budget 5                         # bot
 3. Code checks the finding. Cited documents must exist and have been opened, quotes must be on the page, and the
    amounts must add up. A finding that fails three times goes to a person as undecided.
 
-The loop is written against the Messages API and not a hosted agent service, because the checks, spending cap and
-per-line accounting sit inside it.
+The loop runs here and not in a hosted agent service, because the checks, spending cap and per-line accounting sit
+inside it. `providers.py` is the only file that knows which model company is on the other end.
 
 | Risk | What happens |
 |---|---|
@@ -77,6 +86,6 @@ Every call's cost, tokens, time and failure is stored and shown at `/api/metrics
 ## Limits
 
 - There is no login. It listens on your machine only by default. The Docker image starts read-only.
-- Running the agent sends documents to the Claude API. Do not use client data without permission to do so.
+- Running the agent sends documents to Anthropic or OpenAI. OpenAI requests are sent with storage turned off. Do not use client data without permission to do so.
 - The default model, Claude Opus 5.6, requires 30-day data retention.
 - It covers expense vouching only. It does not look for costs missing from the ledger.

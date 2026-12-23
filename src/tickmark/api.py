@@ -23,9 +23,11 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field, model_validator
 
 from . import __version__
-from .agent import MODEL
+from .agent import MODEL as DEFAULT_MODEL
 from .documents import SUFFIXES, Library, load_document, page_count, page_png
+from .meter import PRICES
 from .models import ExceptionType, Policy, RateTable, Verdict, read_ledger
+from .providers import provider_of
 from .runner import run as run_engine
 from .store import Store
 
@@ -78,6 +80,9 @@ def create_app(data: Path, read_only: bool | None = None) -> FastAPI:
     jobs = ThreadPoolExecutor(1)  # one run at a time keeps spending and rate limits predictable
     if read_only is None:
         read_only = os.environ.get("TICKMARK_READ_ONLY", "") == "1"
+    model = os.environ.get("TICKMARK_MODEL", DEFAULT_MODEL)
+    if model not in PRICES:
+        raise ValueError(f"TICKMARK_MODEL must be one of: {', '.join(PRICES)}")
     app = FastAPI(title="Tickmark", version=__version__)
     app.state.store = store
 
@@ -121,7 +126,7 @@ def create_app(data: Path, read_only: bool | None = None) -> FastAPI:
     @app.get("/api/health")
     def health():
         store.one("select 1 as ok")
-        return dict(status="ok", version=__version__, read_only=read_only)
+        return dict(status="ok", version=__version__, read_only=read_only, model=model, provider=provider_of(model))
 
     @app.get("/api/engagements")
     def engagements():
@@ -196,6 +201,7 @@ def create_app(data: Path, read_only: bool | None = None) -> FastAPI:
                 root,
                 req.engine,
                 budget_usd=req.budget_usd,
+                model=model,
                 on_finding=lambda f: store.add("findings", run=rid, line_id=f.line_id, body=f.model_dump_json()),
                 on_call=lambda c: store.add("calls", run=rid, at=c["at"], body=json.dumps(c)),
             )
@@ -213,7 +219,7 @@ def create_app(data: Path, read_only: bool | None = None) -> FastAPI:
             id=rid,
             engagement=eid,
             engine=req.engine,
-            model=MODEL if req.engine == "agent" else "",
+            model=model if req.engine == "agent" else "",
             status="queued",
             total=len(read_ledger(root / "ledger.csv")),
             budget_usd=req.budget_usd,

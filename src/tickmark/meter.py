@@ -7,11 +7,14 @@ import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 
-# USD per million tokens: input, output, cache read, cache write (5 minutes).
-# Checked December 2026 against platform.claude.com pricing. Update when you change model.
+# USD per million tokens: input, output, cache read, cache write (shortest lifetime).
+# Checked December 2026 against each provider's published standard rates. Update when you change model.
 PRICES = {
     "claude-opus-5-6": (4.00, 20.00, 0.20, 5.00),
     "claude-sonnet-5-6": (2.00, 10.00, 0.10, 2.50),
+    "gpt-6.3-astra": (8.00, 40.00, 0.40, 10.00),
+    "gpt-6.2-sol": (2.00, 10.00, 0.10, 2.50),
+    "gpt-6-luna": (0.10, 0.50, 0.01, 0.125),
 }
 
 
@@ -62,11 +65,15 @@ class Meter:
         except Exception as e:
             self._add(Call(at, kind, subject, model, time.perf_counter() - t, "error", error=type(e).__name__))
             raise
-        u = r.usage
-        read, write = u.cache_read_input_tokens or 0, u.cache_creation_input_tokens or 0
         # A refused request can be answered by another model; price it as that model if we know it.
         p = PRICES.get(r.model, PRICES[model])
-        cost = (u.input_tokens * p[0] + u.output_tokens * p[1] + read * p[2] + write * p[3]) / 1e6
+        read, write = r.cache_read_tokens, r.cache_write_tokens
+        in_rate = out_rate = 1.0
+        if model.startswith("gpt-") and r.input_tokens + read + write > 272_000:  # OpenAI's long-context rates
+            in_rate, out_rate = 2.0, 1.5
+        cost = (
+            (r.input_tokens * p[0] + read * p[2] + write * p[3]) * in_rate + r.output_tokens * p[1] * out_rate
+        ) / 1e6
         self._add(
             Call(
                 at,
@@ -74,9 +81,9 @@ class Meter:
                 subject,
                 r.model,
                 time.perf_counter() - t,
-                r.stop_reason or "",
-                u.input_tokens,
-                u.output_tokens,
+                r.stop,
+                r.input_tokens,
+                r.output_tokens,
                 read,
                 write,
                 cost,

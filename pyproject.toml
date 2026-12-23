@@ -8,6 +8,7 @@ dependencies = [
   "anthropic>=2.25,<3",
   "fastapi>=0.115",
   "numpy>=2",
+  "openai>=3.76,<4",
   "pillow>=11",
   "pydantic>=2.9",
   "pypdfium2>=4.30",

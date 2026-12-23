@@ -100,7 +100,7 @@ dialog h2{margin:0 0 12px;font-size:19px}
   <div class="two"><button type="button" class="close">Cancel</button><button class="go">Add</button></div>
 </form></dialog>
 <dialog id="confirm"><h2>Run the agent</h2><form>
-  <p style="margin:0">Documents in this engagement are sent to the Claude API, and the run costs money. It stops starting new work at the cap.</p>
+  <p style="margin:0">Documents in this engagement are sent to <span id="model">the model provider</span>, and the run costs money. It stops starting new work at the cap.</p>
   <label>Spending cap, USD<input type="number" name="budget" value="5" min="0.1" max="50" step="0.1" required></label>
   <p class="msg" hidden></p>
   <div class="two"><button type="button" class="close">Cancel</button><button class="go">Run agent</button></div>
@@ -223,7 +223,7 @@ dialog("#confirm",fd=>start("agent",+fd.get("budget")));
 dialog("#new",async fd=>{const e=await api("/engagements",{method:"POST",body:fd});await loadEngagements(e.id)});
 addEventListener("keydown",e=>{if(e.target.matches("input,textarea,select")||!["j","k"].includes(e.key)||e.metaKey||e.ctrlKey)return;
   const v=visible(),i=v.findIndex(x=>x.line.line_id===sel),n=v[i+(e.key==="j"?1:-1)];if(n){sel=n.line.line_id;quote=0;drawList();drawCase()}});
-api("/health").then(h=>{readOnly=h.read_only;return loadEngagements()}).catch(e=>$("#strip").replaceChildren(el("div",{class:"flag",textContent:"The server did not answer: "+e.message})));
+api("/health").then(h=>{readOnly=h.read_only;$("#model").textContent=(h.provider==="openai"?"OpenAI":"Anthropic")+" ("+h.model+")";return loadEngagements()}).catch(e=>$("#strip").replaceChildren(el("div",{class:"flag",textContent:"The server did not answer: "+e.message})));
 </script>
 </body>
 </html>

@@ -10,9 +10,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from . import __version__
-from .agent import MODEL, RunAborted
+from .agent import MODEL
 from .evaluate import read_truth, score
 from .meter import PRICES
+from .providers import RunAborted
 from .runner import ENGINES, run
 from .synth import generate
 
@@ -75,7 +76,10 @@ def evaluate(a) -> int:
             cards_reused_from_cache=cards,
         )
         a.results.mkdir(parents=True, exist_ok=True)
-        out = a.results / f"{a.engine}-{name}{'' if a.scale == 1 else f'-x{a.scale:g}'}.json"
+        out = (
+            a.results
+            / f"{a.engine if a.engine == 'rules' else a.model}-{name}{'' if a.scale == 1 else f'-x{a.scale:g}'}.json"
+        )
         out.write_text(json.dumps(meta | s, indent=1) + "\n")
         print(f"  saved                   {out}")
     return 0

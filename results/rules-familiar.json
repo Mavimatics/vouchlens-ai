@@ -5,7 +5,7 @@
  "tickmark": "0.1.0",
  "model": null,
  "effort": null,
- "at": "2026-12-23T11:20:33+00:00",
+ "at": "2026-12-23T16:11:13+00:00",
  "budget_reached": false,
  "cards_reused_from_cache": 0,
  "lines": 98,
@@ -46,6 +46,58 @@
   ]
  },
  "sent_to_human_undecided": 0,
+ "citation_differences": [
+  {
+   "line": "L010",
+   "scenario": "receipt",
+   "cited": [],
+   "truth": [
+    "DOC-079"
+   ]
+  },
+  {
+   "line": "L037",
+   "scenario": "clean_scan",
+   "cited": [],
+   "truth": [
+    "DOC-091"
+   ]
+  },
+  {
+   "line": "L046",
+   "scenario": "clean_scan",
+   "cited": [
+    "DOC-006"
+   ],
+   "truth": [
+    "DOC-084"
+   ]
+  },
+  {
+   "line": "L063",
+   "scenario": "clean_scan",
+   "cited": [],
+   "truth": [
+    "DOC-096"
+   ]
+  },
+  {
+   "line": "L073",
+   "scenario": "clean_scan",
+   "cited": [],
+   "truth": [
+    "DOC-094"
+   ]
+  },
+  {
+   "line": "L080",
+   "scenario": "wrong_entity",
+   "cited": [],
+   "truth": [
+    "DOC-073"
+   ]
+  }
+ ],
  "cost_usd": 0,
  "seconds_per_line": 0.0,
  "by_scenario": {

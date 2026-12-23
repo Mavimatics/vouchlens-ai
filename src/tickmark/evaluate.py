@@ -53,6 +53,11 @@ def score(findings: list[Finding], truth: dict[str, Truth]) -> dict:
         false_alarms=ratio(len(alarms), len(good)),
         right_documents_cited=ratio(len(right_docs), len(cited)),
         sent_to_human_undecided=sum(f.verdict == "needs_review" for f, _ in pairs),
+        citation_differences=[
+            dict(line=f.line_id, scenario=t.scenario, cited=sorted({e.doc_id for e in f.evidence}), truth=t.doc_ids)
+            for f, t in cited
+            if {e.doc_id for e in f.evidence} != set(t.doc_ids)
+        ],
         cost_usd=round(sum(f.cost_usd for f, _ in pairs), 4),
         seconds_per_line=round(sum(f.seconds for f, _ in pairs) / max(1, len(pairs)), 3),
         by_scenario={k: dict(correct=v[0], total=v[1]) for k, v in sorted(by.items())},

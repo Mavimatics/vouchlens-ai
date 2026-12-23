@@ -81,6 +81,10 @@ def evaluate(a) -> int:
             / f"{a.engine if a.engine == 'rules' else a.model}-{name}{'' if a.scale == 1 else f'-x{a.scale:g}'}.json"
         )
         out.write_text(json.dumps(meta | s, indent=1) + "\n")
+        # Every finding too, so a surprising score can be explained without paying for another run.
+        detail = a.data / "findings" / out.name
+        detail.parent.mkdir(parents=True, exist_ok=True)
+        detail.write_text(json.dumps([f.model_dump(mode="json") for f in findings], indent=1) + "\n")
         print(f"  saved                   {out}")
     return 0
 

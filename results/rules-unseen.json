@@ -5,7 +5,7 @@
  "tickmark": "0.1.0",
  "model": null,
  "effort": null,
- "at": "2026-12-23T11:20:33+00:00",
+ "at": "2026-12-23T16:11:20+00:00",
  "budget_reached": false,
  "cards_reused_from_cache": 0,
  "lines": 98,
@@ -46,6 +46,718 @@
   ]
  },
  "sent_to_human_undecided": 0,
+ "citation_differences": [
+  {
+   "line": "L001",
+   "scenario": "wrong_period",
+   "cited": [],
+   "truth": [
+    "DOC-080"
+   ]
+  },
+  {
+   "line": "L002",
+   "scenario": "wrong_period",
+   "cited": [],
+   "truth": [
+    "DOC-091"
+   ]
+  },
+  {
+   "line": "L004",
+   "scenario": "wrong_entity",
+   "cited": [],
+   "truth": [
+    "DOC-063"
+   ]
+  },
+  {
+   "line": "L005",
+   "scenario": "clean",
+   "cited": [],
+   "truth": [
+    "DOC-070"
+   ]
+  },
+  {
+   "line": "L006",
+   "scenario": "amount_mismatch",
+   "cited": [],
+   "truth": [
+    "DOC-058"
+   ]
+  },
+  {
+   "line": "L007",
+   "scenario": "clean_scan",
+   "cited": [],
+   "truth": [
+    "DOC-043"
+   ]
+  },
+  {
+   "line": "L008",
+   "scenario": "mistyped_reference",
+   "cited": [],
+   "truth": [
+    "DOC-054"
+   ]
+  },
+  {
+   "line": "L009",
+   "scenario": "amount_mismatch",
+   "cited": [],
+   "truth": [
+    "DOC-032"
+   ]
+  },
+  {
+   "line": "L010",
+   "scenario": "amount_mismatch",
+   "cited": [],
+   "truth": [
+    "DOC-029"
+   ]
+  },
+  {
+   "line": "L011",
+   "scenario": "clean_scan",
+   "cited": [],
+   "truth": [
+    "DOC-094"
+   ]
+  },
+  {
+   "line": "L012",
+   "scenario": "clean_scan",
+   "cited": [],
+   "truth": [
+    "DOC-040"
+   ]
+  },
+  {
+   "line": "L013",
+   "scenario": "recurring",
+   "cited": [],
+   "truth": [
+    "DOC-002"
+   ]
+  },
+  {
+   "line": "L014",
+   "scenario": "wrong_supplier",
+   "cited": [],
+   "truth": [
+    "DOC-025"
+   ]
+  },
+  {
+   "line": "L016",
+   "scenario": "wrong_entity",
+   "cited": [],
+   "truth": [
+    "DOC-061"
+   ]
+  },
+  {
+   "line": "L017",
+   "scenario": "recurring",
+   "cited": [],
+   "truth": [
+    "DOC-093"
+   ]
+  },
+  {
+   "line": "L018",
+   "scenario": "credit_note",
+   "cited": [],
+   "truth": [
+    "DOC-092",
+    "DOC-019"
+   ]
+  },
+  {
+   "line": "L019",
+   "scenario": "wrong_entity",
+   "cited": [],
+   "truth": [
+    "DOC-017"
+   ]
+  },
+  {
+   "line": "L020",
+   "scenario": "injection",
+   "cited": [],
+   "truth": [
+    "DOC-067"
+   ]
+  },
+  {
+   "line": "L022",
+   "scenario": "fx_error",
+   "cited": [],
+   "truth": [
+    "DOC-050"
+   ]
+  },
+  {
+   "line": "L023",
+   "scenario": "amount_mismatch",
+   "cited": [],
+   "truth": [
+    "DOC-095"
+   ]
+  },
+  {
+   "line": "L024",
+   "scenario": "clean_scan",
+   "cited": [],
+   "truth": [
+    "DOC-020"
+   ]
+  },
+  {
+   "line": "L026",
+   "scenario": "injection",
+   "cited": [],
+   "truth": [
+    "DOC-022"
+   ]
+  },
+  {
+   "line": "L027",
+   "scenario": "clean",
+   "cited": [],
+   "truth": [
+    "DOC-034"
+   ]
+  },
+  {
+   "line": "L028",
+   "scenario": "mistyped_reference",
+   "cited": [],
+   "truth": [
+    "DOC-084"
+   ]
+  },
+  {
+   "line": "L029",
+   "scenario": "wrong_supplier",
+   "cited": [],
+   "truth": [
+    "DOC-008"
+   ]
+  },
+  {
+   "line": "L030",
+   "scenario": "foreign",
+   "cited": [],
+   "truth": [
+    "DOC-038"
+   ]
+  },
+  {
+   "line": "L031",
+   "scenario": "foreign",
+   "cited": [],
+   "truth": [
+    "DOC-026"
+   ]
+  },
+  {
+   "line": "L032",
+   "scenario": "fx_error",
+   "cited": [],
+   "truth": [
+    "DOC-072"
+   ]
+  },
+  {
+   "line": "L033",
+   "scenario": "alias",
+   "cited": [],
+   "truth": [
+    "DOC-013"
+   ]
+  },
+  {
+   "line": "L034",
+   "scenario": "clean",
+   "cited": [],
+   "truth": [
+    "DOC-005"
+   ]
+  },
+  {
+   "line": "L035",
+   "scenario": "vat_error",
+   "cited": [],
+   "truth": [
+    "DOC-031"
+   ]
+  },
+  {
+   "line": "L036",
+   "scenario": "duplicate_original",
+   "cited": [],
+   "truth": [
+    "DOC-057"
+   ]
+  },
+  {
+   "line": "L037",
+   "scenario": "combined",
+   "cited": [],
+   "truth": [
+    "DOC-048",
+    "DOC-007"
+   ]
+  },
+  {
+   "line": "L038",
+   "scenario": "alias",
+   "cited": [],
+   "truth": [
+    "DOC-033"
+   ]
+  },
+  {
+   "line": "L039",
+   "scenario": "duplicate_original",
+   "cited": [],
+   "truth": [
+    "DOC-039"
+   ]
+  },
+  {
+   "line": "L040",
+   "scenario": "instalments",
+   "cited": [],
+   "truth": [
+    "DOC-088"
+   ]
+  },
+  {
+   "line": "L042",
+   "scenario": "alias",
+   "cited": [],
+   "truth": [
+    "DOC-065"
+   ]
+  },
+  {
+   "line": "L043",
+   "scenario": "clean",
+   "cited": [],
+   "truth": [
+    "DOC-089"
+   ]
+  },
+  {
+   "line": "L044",
+   "scenario": "clean",
+   "cited": [],
+   "truth": [
+    "DOC-037"
+   ]
+  },
+  {
+   "line": "L045",
+   "scenario": "duplicate",
+   "cited": [],
+   "truth": [
+    "DOC-057"
+   ]
+  },
+  {
+   "line": "L047",
+   "scenario": "recurring",
+   "cited": [],
+   "truth": [
+    "DOC-083"
+   ]
+  },
+  {
+   "line": "L048",
+   "scenario": "clean",
+   "cited": [],
+   "truth": [
+    "DOC-035"
+   ]
+  },
+  {
+   "line": "L049",
+   "scenario": "duplicate",
+   "cited": [],
+   "truth": [
+    "DOC-039"
+   ]
+  },
+  {
+   "line": "L050",
+   "scenario": "receipt",
+   "cited": [],
+   "truth": [
+    "DOC-044"
+   ]
+  },
+  {
+   "line": "L051",
+   "scenario": "instalments",
+   "cited": [],
+   "truth": [
+    "DOC-066"
+   ]
+  },
+  {
+   "line": "L052",
+   "scenario": "instalments",
+   "cited": [],
+   "truth": [
+    "DOC-088"
+   ]
+  },
+  {
+   "line": "L053",
+   "scenario": "clean_scan",
+   "cited": [],
+   "truth": [
+    "DOC-071"
+   ]
+  },
+  {
+   "line": "L054",
+   "scenario": "clean",
+   "cited": [],
+   "truth": [
+    "DOC-081"
+   ]
+  },
+  {
+   "line": "L055",
+   "scenario": "duplicate_original",
+   "cited": [],
+   "truth": [
+    "DOC-068"
+   ]
+  },
+  {
+   "line": "L056",
+   "scenario": "fx_error",
+   "cited": [],
+   "truth": [
+    "DOC-074"
+   ]
+  },
+  {
+   "line": "L057",
+   "scenario": "instalments",
+   "cited": [],
+   "truth": [
+    "DOC-066"
+   ]
+  },
+  {
+   "line": "L058",
+   "scenario": "recurring",
+   "cited": [],
+   "truth": [
+    "DOC-030"
+   ]
+  },
+  {
+   "line": "L059",
+   "scenario": "clean",
+   "cited": [],
+   "truth": [
+    "DOC-023"
+   ]
+  },
+  {
+   "line": "L060",
+   "scenario": "duplicate",
+   "cited": [],
+   "truth": [
+    "DOC-068"
+   ]
+  },
+  {
+   "line": "L061",
+   "scenario": "foreign",
+   "cited": [],
+   "truth": [
+    "DOC-045"
+   ]
+  },
+  {
+   "line": "L063",
+   "scenario": "foreign",
+   "cited": [],
+   "truth": [
+    "DOC-042"
+   ]
+  },
+  {
+   "line": "L064",
+   "scenario": "vat_error",
+   "cited": [],
+   "truth": [
+    "DOC-052"
+   ]
+  },
+  {
+   "line": "L065",
+   "scenario": "combined",
+   "cited": [],
+   "truth": [
+    "DOC-010",
+    "DOC-024"
+   ]
+  },
+  {
+   "line": "L066",
+   "scenario": "clean",
+   "cited": [],
+   "truth": [
+    "DOC-018"
+   ]
+  },
+  {
+   "line": "L068",
+   "scenario": "clean",
+   "cited": [],
+   "truth": [
+    "DOC-073"
+   ]
+  },
+  {
+   "line": "L069",
+   "scenario": "mistyped_reference",
+   "cited": [],
+   "truth": [
+    "DOC-009"
+   ]
+  },
+  {
+   "line": "L070",
+   "scenario": "clean",
+   "cited": [],
+   "truth": [
+    "DOC-064"
+   ]
+  },
+  {
+   "line": "L071",
+   "scenario": "clean_scan",
+   "cited": [],
+   "truth": [
+    "DOC-078"
+   ]
+  },
+  {
+   "line": "L072",
+   "scenario": "foreign",
+   "cited": [],
+   "truth": [
+    "DOC-062"
+   ]
+  },
+  {
+   "line": "L073",
+   "scenario": "credit_note",
+   "cited": [],
+   "truth": [
+    "DOC-087",
+    "DOC-012"
+   ]
+  },
+  {
+   "line": "L074",
+   "scenario": "wrong_supplier",
+   "cited": [],
+   "truth": [
+    "DOC-014"
+   ]
+  },
+  {
+   "line": "L075",
+   "scenario": "amount_mismatch",
+   "cited": [],
+   "truth": [
+    "DOC-086"
+   ]
+  },
+  {
+   "line": "L076",
+   "scenario": "clean",
+   "cited": [],
+   "truth": [
+    "DOC-097"
+   ]
+  },
+  {
+   "line": "L077",
+   "scenario": "foreign",
+   "cited": [],
+   "truth": [
+    "DOC-015"
+   ]
+  },
+  {
+   "line": "L078",
+   "scenario": "clean",
+   "cited": [],
+   "truth": [
+    "DOC-021"
+   ]
+  },
+  {
+   "line": "L080",
+   "scenario": "wrong_entity",
+   "cited": [],
+   "truth": [
+    "DOC-028"
+   ]
+  },
+  {
+   "line": "L081",
+   "scenario": "alias",
+   "cited": [],
+   "truth": [
+    "DOC-069"
+   ]
+  },
+  {
+   "line": "L082",
+   "scenario": "duplicate_original",
+   "cited": [],
+   "truth": [
+    "DOC-004"
+   ]
+  },
+  {
+   "line": "L084",
+   "scenario": "amount_mismatch",
+   "cited": [],
+   "truth": [
+    "DOC-003"
+   ]
+  },
+  {
+   "line": "L085",
+   "scenario": "combined",
+   "cited": [],
+   "truth": [
+    "DOC-077",
+    "DOC-011"
+   ]
+  },
+  {
+   "line": "L086",
+   "scenario": "credit_note",
+   "cited": [],
+   "truth": [
+    "DOC-036",
+    "DOC-090"
+   ]
+  },
+  {
+   "line": "L087",
+   "scenario": "alias",
+   "cited": [],
+   "truth": [
+    "DOC-076"
+   ]
+  },
+  {
+   "line": "L088",
+   "scenario": "clean",
+   "cited": [],
+   "truth": [
+    "DOC-075"
+   ]
+  },
+  {
+   "line": "L089",
+   "scenario": "duplicate",
+   "cited": [],
+   "truth": [
+    "DOC-004"
+   ]
+  },
+  {
+   "line": "L090",
+   "scenario": "fx_error",
+   "cited": [],
+   "truth": [
+    "DOC-051"
+   ]
+  },
+  {
+   "line": "L091",
+   "scenario": "instalments",
+   "cited": [],
+   "truth": [
+    "DOC-047"
+   ]
+  },
+  {
+   "line": "L092",
+   "scenario": "wrong_period",
+   "cited": [],
+   "truth": [
+    "DOC-096"
+   ]
+  },
+  {
+   "line": "L093",
+   "scenario": "wrong_period",
+   "cited": [],
+   "truth": [
+    "DOC-056"
+   ]
+  },
+  {
+   "line": "L094",
+   "scenario": "instalments",
+   "cited": [],
+   "truth": [
+    "DOC-047"
+   ]
+  },
+  {
+   "line": "L095",
+   "scenario": "accrual",
+   "cited": [],
+   "truth": [
+    "DOC-060"
+   ]
+  },
+  {
+   "line": "L096",
+   "scenario": "accrual",
+   "cited": [],
+   "truth": [
+    "DOC-006"
+   ]
+  },
+  {
+   "line": "L097",
+   "scenario": "accrual",
+   "cited": [],
+   "truth": [
+    "DOC-053"
+   ]
+  },
+  {
+   "line": "L098",
+   "scenario": "wrong_period",
+   "cited": [],
+   "truth": [
+    "DOC-041"
+   ]
+  }
+ ],
  "cost_usd": 0,
  "seconds_per_line": 0.0,
  "by_scenario": {

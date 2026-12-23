@@ -19,25 +19,37 @@ from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, SecretStr, model_validator
 
 from . import __version__
-from .agent import MODEL as DEFAULT_MODEL
 from .documents import SUFFIXES, Library, load_document, page_count, page_png
-from .meter import PRICES
 from .models import ExceptionType, Policy, RateTable, Verdict, read_ledger
-from .providers import provider_of
+from .providers import client_for
 from .runner import run as run_engine
 from .store import Store
 
 log = logging.getLogger("tickmark")
+MODELS = {"anthropic": "claude-opus-5-6", "openai": "gpt-6.2-sol"}
 MAX_FILE, MAX_FILES = 20 * 1024 * 1024, 500
 
 
 class RunRequest(BaseModel):
     engine: Literal["rules", "agent"]
-    budget_usd: float = Field(5.0, gt=0, le=50)
+    budget_usd: float = Field(1.0, gt=0, le=50)
+    provider: Literal["anthropic", "openai"] | None = None
+    api_key: SecretStr | None = None
+
+    @model_validator(mode="after")
+    def agent_needs_a_key(self):
+        """Runs started here are paid for by whoever starts them, never by the server's owner."""
+        if self.engine == "agent":
+            if not self.provider:
+                raise ValueError("choose Claude or OpenAI")
+            if not self.api_key or not re.fullmatch(r"[\x21-\x7e]{8,400}", self.api_key.get_secret_value()):
+                raise ValueError("enter your own API key")
+        return self
 
 
 class Review(BaseModel):
@@ -80,11 +92,13 @@ def create_app(data: Path, read_only: bool | None = None) -> FastAPI:
     jobs = ThreadPoolExecutor(1)  # one run at a time keeps spending and rate limits predictable
     if read_only is None:
         read_only = os.environ.get("TICKMARK_READ_ONLY", "") == "1"
-    model = os.environ.get("TICKMARK_MODEL", DEFAULT_MODEL)
-    if model not in PRICES:
-        raise ValueError(f"TICKMARK_MODEL must be one of: {', '.join(PRICES)}")
     app = FastAPI(title="Tickmark", version=__version__)
     app.state.store = store
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid(request: Request, e: RequestValidationError):
+        # The default reply repeats the submitted values, which can include an API key.
+        return JSONResponse({"detail": [dict(loc=x["loc"], msg=x["msg"], type=x["type"]) for x in e.errors()]}, 422)
 
     @app.middleware("http")
     async def guard(request: Request, call_next):
@@ -126,7 +140,7 @@ def create_app(data: Path, read_only: bool | None = None) -> FastAPI:
     @app.get("/api/health")
     def health():
         store.one("select 1 as ok")
-        return dict(status="ok", version=__version__, read_only=read_only, model=model, provider=provider_of(model))
+        return dict(status="ok", version=__version__, read_only=read_only, models=MODELS)
 
     @app.get("/api/engagements")
     def engagements():
@@ -196,19 +210,30 @@ def create_app(data: Path, read_only: bool | None = None) -> FastAPI:
 
     def execute(rid: str, root: Path, req: RunRequest):
         store.update_run(rid, status="running", started=time.time())
+        client = None
+        key = req.api_key.get_secret_value() if req.engine == "agent" else ""
         try:
+            kw = {}
+            if req.engine == "agent":
+                client = client_for(MODELS[req.provider], key)
+                kw = dict(model=MODELS[req.provider], client=client)
             run_engine(
                 root,
                 req.engine,
                 budget_usd=req.budget_usd,
-                model=model,
+                **kw,
                 on_finding=lambda f: store.add("findings", run=rid, line_id=f.line_id, body=f.model_dump_json()),
                 on_call=lambda c: store.add("calls", run=rid, at=c["at"], body=json.dumps(c)),
             )
             store.update_run(rid, status="finished", finished=time.time())
         except Exception as e:
-            log.exception("run %s failed", rid)
-            store.update_run(rid, status="failed", error=str(e)[:500], finished=time.time())
+            error = str(e).replace(key, "[key]") if key else str(e)
+            # No traceback for agent runs: it would include the provider's own message.
+            log.error("run %s failed: %s", rid, error, exc_info=not key)
+            store.update_run(rid, status="failed", error=error[:500], finished=time.time())
+        finally:
+            if client:
+                client.close()
 
     @app.post("/api/engagements/{eid}/runs", status_code=202)
     def start(eid: str, req: RunRequest):
@@ -219,7 +244,7 @@ def create_app(data: Path, read_only: bool | None = None) -> FastAPI:
             id=rid,
             engagement=eid,
             engine=req.engine,
-            model=model if req.engine == "agent" else "",
+            model=MODELS[req.provider] if req.engine == "agent" else "",
             status="queued",
             total=len(read_ledger(root / "ledger.csv")),
             budget_usd=req.budget_usd,

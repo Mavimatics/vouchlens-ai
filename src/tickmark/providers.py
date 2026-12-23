@@ -65,6 +65,26 @@ def provider_of(model: str) -> str:
     return "openai" if model.startswith("gpt-") else "anthropic"
 
 
+def client_for(model: str, key: str):
+    """An SDK client that uses this key and nothing the server's owner has configured.
+
+    Both SDKs fill gaps from the environment (organization, address, extra headers), so every
+    setting that could carry the owner's account is given explicitly.
+    """
+    if not key:
+        raise ValueError("a key is required")
+    if provider_of(model) == "openai":
+        return openai.OpenAI(
+            api_key=key,
+            base_url="https://api.openai.com/v1",
+            default_headers={"OpenAI-Organization": openai.omit, "OpenAI-Project": openai.omit},
+            max_retries=4,
+        )
+    if os.environ.get("ANTHROPIC_CUSTOM_HEADERS"):  # the SDK adds these to every client, credentials included
+        raise RunAborted("this server sets ANTHROPIC_CUSTOM_HEADERS, so it cannot run on a visitor's Claude key")
+    return anthropic.Anthropic(api_key=key, base_url="https://api.anthropic.com", max_retries=4)
+
+
 def connect(model: str, effort: str, client=None):
     return (OpenAIProvider if provider_of(model) == "openai" else AnthropicProvider)(model, effort, client)
 
@@ -123,8 +143,9 @@ class AnthropicProvider:
                 output_config=config,
                 **kw,
             )
+        except anthropic.AuthenticationError as e:  # the provider's own text can repeat part of the key
+            raise RunAborted("Anthropic rejected the API key") from e
         except (
-            anthropic.AuthenticationError,
             anthropic.PermissionDeniedError,
             anthropic.NotFoundError,
             anthropic.BadRequestError,
@@ -215,8 +236,9 @@ class OpenAIProvider:
                 store=False,  # reasoning comes back encrypted and is replayed from our own copy
                 **kw,
             )
+        except openai.AuthenticationError as e:
+            raise RunAborted("OpenAI rejected the API key") from e
         except (
-            openai.AuthenticationError,
             openai.PermissionDeniedError,
             openai.NotFoundError,
             openai.BadRequestError,

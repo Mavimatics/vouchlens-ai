@@ -75,6 +75,7 @@ dialog h2{margin:0 0 12px;font-size:19px}
   <select id="eng" aria-label="Engagement"></select>
   <select id="run" aria-label="Run"></select>
   <span class="grow"></span>
+  <span id="demo" hidden>Recorded demo. To run the agent, install Tickmark and use your own API key.</span>
   <button id="add">Add engagement</button>
   <button id="rules">Run rules</button>
   <button id="agent" class="go">Run agent</button>
@@ -100,8 +101,11 @@ dialog h2{margin:0 0 12px;font-size:19px}
   <div class="two"><button type="button" class="close">Cancel</button><button class="go">Add</button></div>
 </form></dialog>
 <dialog id="confirm"><h2>Run the agent</h2><form>
-  <p style="margin:0">Documents in this engagement are sent to <span id="model">the model provider</span>, and the run costs money. It stops starting new work at the cap.</p>
-  <label>Spending cap, USD<input type="number" name="budget" value="5" min="0.1" max="50" step="0.1" required></label>
+  <p style="margin:0">This runs on your own account and costs you money. The documents in this engagement are sent to the company you choose.</p>
+  <label>Run with<select name="provider"></select></label>
+  <label>Your API key<input type="password" name="api_key" required minlength="8" maxlength="400" autocomplete="off" spellcheck="false"></label>
+  <p style="margin:0;font-size:12.5px;color:var(--soft)">The key is used for this run only. It is not saved. No new work starts once the cap is reached.</p>
+  <label>Spending cap, USD<input type="number" name="budget" value="1" min="0.1" max="50" step="0.1" required></label>
   <p class="msg" hidden></p>
   <div class="two"><button type="button" class="close">Cancel</button><button class="go">Run agent</button></div>
 </form></dialog>
@@ -134,7 +138,7 @@ function loadRuns(rid){
   $("#run").replaceChildren(...runs.map(r=>el("option",{value:r.id,textContent:(r.engine==="agent"?"Agent":"Rules only")+(r.id.startsWith("recorded-")?" (recorded)":"")+", "+
     new Date(r.started*1000).toLocaleString([],{dateStyle:"medium",timeStyle:"short"})})));
   $("#run").hidden=!runs.length;$("#csv").disabled=!runs.length;
-  $("#rules").disabled=$("#agent").disabled=!e||readOnly;$("#add").disabled=readOnly;
+  $("#rules").disabled=$("#agent").disabled=!e;for(const b of["#rules","#agent","#add"])$(b).hidden=readOnly;$("#demo").hidden=!readOnly;
   if(rid)$("#run").value=rid;
   sel=null;runs.length?loadRun():(data=null,draw())}
 async function loadRun(){
@@ -213,17 +217,21 @@ function drawPage(f){
 
 $("#eng").onchange=()=>loadRuns();$("#run").onchange=()=>{sel=null;quote=0;loadRun()};
 $("#csv").onclick=()=>location.assign(`/api/runs/${$("#run").value}/export.csv`);
-async function start(engine,budget_usd=5){const e=$("#eng").value,r=await post(`/engagements/${e}/runs`,{engine,budget_usd});await loadEngagements(e,r.id)}
+async function start(engine,more={}){const e=$("#eng").value,r=await post(`/engagements/${e}/runs`,{engine,...more});await loadEngagements(e,r.id)}
 $("#rules").onclick=()=>start("rules").catch(e=>alert(e.message));
 $("#agent").onclick=()=>$("#confirm").showModal();$("#add").onclick=()=>$("#new").showModal();
 for(const b of document.querySelectorAll(".close"))b.onclick=()=>b.closest("dialog").close();
 function dialog(id,act){const d=$(id),f=d.querySelector("form"),m=d.querySelector(".msg"),go=d.querySelector(".go");
   f.onsubmit=async e=>{e.preventDefault();m.hidden=true;go.disabled=true;try{await act(new FormData(f));f.reset();d.close()}catch(x){m.textContent=x.message;m.hidden=false}go.disabled=false}}
-dialog("#confirm",fd=>start("agent",+fd.get("budget")));
+dialog("#confirm",fd=>{
+  if(!isSecureContext)throw Error("This page is not on a secure (https) connection, so do not enter a key here.");
+  return start("agent",{budget_usd:+fd.get("budget"),provider:fd.get("provider"),api_key:fd.get("api_key").trim()})});
+$("#confirm").addEventListener("close",()=>$("#confirm form").reset());
 dialog("#new",async fd=>{const e=await api("/engagements",{method:"POST",body:fd});await loadEngagements(e.id)});
 addEventListener("keydown",e=>{if(e.target.matches("input,textarea,select")||!["j","k"].includes(e.key)||e.metaKey||e.ctrlKey)return;
   const v=visible(),i=v.findIndex(x=>x.line.line_id===sel),n=v[i+(e.key==="j"?1:-1)];if(n){sel=n.line.line_id;quote=0;drawList();drawCase()}});
-api("/health").then(h=>{readOnly=h.read_only;$("#model").textContent=(h.provider==="openai"?"OpenAI":"Anthropic")+" ("+h.model+")";return loadEngagements()}).catch(e=>$("#strip").replaceChildren(el("div",{class:"flag",textContent:"The server did not answer: "+e.message})));
+api("/health").then(h=>{readOnly=h.read_only;$("#confirm select").replaceChildren(...Object.entries(h.models).map(([p,m])=>
+  el("option",{value:p,textContent:(p==="openai"?"OpenAI":"Claude")+" ("+m+")"})));return loadEngagements()}).catch(e=>$("#strip").replaceChildren(el("div",{class:"flag",textContent:"The server did not answer: "+e.message})));
 </script>
 </body>
 </html>

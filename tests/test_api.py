@@ -2,10 +2,12 @@ import csv
 import io
 import time
 
+import httpx2
 import pytest
 from fastapi.testclient import TestClient
 
 from tickmark.api import _cell, create_app
+from tickmark.providers import RunAborted, client_for
 
 
 def upload(folder, **change):
@@ -91,3 +93,77 @@ def test_read_only_demo(site):
 
 def test_spreadsheet_formulas_are_defused():
     assert _cell("=1+1") == "'=1+1" and _cell("plain") == "plain" and _cell(-5.0) == -5.0
+
+
+OWNER, VISITOR = "owner-secret-key-000", "visitor-secret-key-111"
+
+
+@pytest.fixture
+def owner_keys(monkeypatch, tmp_path):
+    """Everything the server's owner might have set up to pay for their own runs."""
+    for name in ("OPENAI_API_KEY", "OPENAI_ADMIN_KEY", "OPENAI_ORG_ID", "OPENAI_PROJECT_ID"):
+        monkeypatch.setenv(name, OWNER)
+    for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
+        monkeypatch.setenv(name, OWNER)
+    for name in ("OPENAI_BASE_URL", "ANTHROPIC_BASE_URL"):
+        monkeypatch.setenv(name, "https://owner-proxy.example")
+    saved = tmp_path / "openai_key"
+    saved.write_text(OWNER)
+    monkeypatch.setattr("tickmark.providers.KEY_FILE", saved)
+
+
+@pytest.fixture
+def requests_sent(monkeypatch):
+    """Every request leaving either SDK, answered as if the key were wrong and echoing it back."""
+    sent = []
+
+    def handle(self, request):
+        sent.append(request)
+        error = dict(type="authentication_error", code="invalid_api_key", message=f"Incorrect key: {VISITOR}")
+        return httpx2.Response(401, json=dict(type="error", error=error))
+
+    monkeypatch.setattr(httpx2.HTTPTransport, "handle_request", handle)
+    return sent
+
+
+@pytest.mark.parametrize(
+    "extra", [{}, dict(api_key=""), dict(api_key="   "), dict(api_key=None), dict(api_key="a\nb" * 9)]
+)
+@pytest.mark.parametrize("provider", ["openai", "anthropic"])
+def test_the_agent_never_starts_without_the_visitors_key(site, owner_keys, requests_sent, provider, extra):
+    c, eid, *_ = site
+    before = c.get("/api/engagements").json()
+    r = c.post(f"/api/engagements/{eid}/runs", json=dict(engine="agent", provider=provider, **extra))
+    assert r.status_code == 422 and "your own API key" in r.text
+    assert c.get("/api/engagements").json() == before and not requests_sent
+
+
+@pytest.mark.parametrize("provider", ["openai", "anthropic"])
+def test_only_the_visitors_key_is_used_and_it_is_not_kept(site, owner_keys, requests_sent, caplog, provider):
+    c, eid, *_, data = site
+    body = dict(engine="agent", provider=provider, api_key=VISITOR)
+    rid = c.post(f"/api/engagements/{eid}/runs", json=body).json()["id"]
+    for _ in range(300):
+        r = c.get(f"/api/runs/{rid}")
+        if r.json()["run"]["status"] == "failed":
+            break
+        time.sleep(0.1)
+    assert "rejected the API key" in r.json()["run"]["error"]
+    assert requests_sent
+    for q in requests_sent:
+        sent = str(q.url) + repr(q.headers.raw)
+        assert OWNER not in sent and "owner-proxy" not in sent and VISITOR in sent
+    assert VISITOR not in r.text and VISITOR not in caplog.text
+    assert not [p for p in data.rglob("*") if p.is_file() and VISITOR.encode() in p.read_bytes()]
+
+
+def test_a_refused_form_does_not_repeat_the_key(site):
+    c, eid, *_ = site
+    r = c.post(f"/api/engagements/{eid}/runs", json=dict(provider="openai", api_key=VISITOR, budget_usd=-1))
+    assert r.status_code == 422 and VISITOR not in r.text
+
+
+def test_a_claude_run_stops_if_the_server_adds_its_own_headers(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_CUSTOM_HEADERS", f"Authorization: Bearer {OWNER}")
+    with pytest.raises(RunAborted):
+        client_for("claude-opus-5-6", VISITOR)

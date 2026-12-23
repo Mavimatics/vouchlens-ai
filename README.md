@@ -60,7 +60,8 @@ uv run tickmark evaluate --engine rules     # free, under a minute
 uv run pytest
 ```
 
-The agent needs access to a model API and costs money. With Claude, the default:
+"Run agent" in the app asks for your own Claude or OpenAI key, and that account pays for the run. The app never uses a
+key saved on the machine. The commands below do, because you start them yourself. With Claude, the default:
 
 ```bash
 ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
@@ -72,7 +73,6 @@ With OpenAI, set `OPENAI_API_KEY` or save the key in `~/.config/tickmark/openai_
 
 ```bash
 uv run tickmark evaluate --engine agent --model gpt-6.2-sol --set dev --scale 0.1 --budget 1
-TICKMARK_MODEL=gpt-6.2-sol uv run tickmark demo
 ```
 
 Models and prices are listed in `meter.py`. A model without a price is refused, because the cap depends on it.
@@ -94,13 +94,16 @@ inside it. `providers.py` is the only file that knows which model company is on 
 | Instructions hidden in an invoice | The prompt treats document text as evidence only, and test invoices contain such text. |
 | Runaway cost | New calls stop at the cap. Calls in flight finish, so it can be passed by one request per worker. |
 | Service failure or refusal | The line is marked undecided, never cleared. |
-| Another website triggering a paid run | Cross-site requests are refused. |
+| A visitor spending the owner's credit | "Run agent" needs the visitor's own key. The server never falls back to a key saved on the machine. |
+| A visitor's key leaking | It is held in memory for one run, and is never stored, logged or shown. The page refuses keys without https, except on your own machine. |
+| Another website triggering a run | Cross-site requests are refused. |
 
 Every call's cost, tokens, time and failure is stored and shown at `/api/metrics`. Reviews are an append-only log.
 
 ## Limits
 
-- There is no login. It listens on your machine only by default. The Docker image starts read-only.
+- There is no login. It listens on your machine only by default. The Docker image starts read-only, where
+  the run buttons are hidden and the server refuses runs.
 - Running the agent sends documents to Anthropic or OpenAI. OpenAI requests are sent with storage turned off. Do not use client data without permission to do so.
 - The default model, Claude Opus 5.6, requires 30-day data retention.
 - It covers expense vouching only. It does not look for costs missing from the ledger.

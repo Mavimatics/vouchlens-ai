@@ -238,7 +238,7 @@ def test_budget_stops_new_calls_and_clears_nothing(folder, tmp_path, scripted):
 def test_service_errors_reach_a_person_but_a_bad_key_stops_the_run(one, scripted):
     (f,), meter = scripted(lambda *a: 500).run(one[0])
     assert f.verdict == "needs_review" and meter.calls[-1].error == "ServiceError"
-    with pytest.raises(RunAborted, match="invalid key"):
+    with pytest.raises(RunAborted, match="rejected the API key"):
         scripted(lambda *a: 401).run(one[0])
 
 

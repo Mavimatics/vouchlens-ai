@@ -15,6 +15,7 @@ from .agent import MODEL
 from .evaluate import read_truth, score
 from .meter import PRICES
 from .providers import RunAborted
+from .replay import load_recording, recordings
 from .runner import ENGINES, run
 from .synth import generate
 
@@ -93,6 +94,23 @@ def evaluate(a) -> int:
     return 0
 
 
+def load_demo(store, data: Path, recorded: list[dict] | None = None) -> None:
+    """Three synthetic engagements. The newest is listed first, so the recorded one opens by default."""
+    for name, scale, label in (
+        ("familiar", 1, "Northgate Instruments, FY2025"),
+        ("unseen", 1, "Northgate Instruments, FY2025, new suppliers"),
+        ("unseen", 0.1, "Northgate Instruments, FY2025, recorded test"),
+    ):
+        eid = f"demo-{name}" + ("" if scale == 1 else f"-x{scale:g}")
+        folder = data / "engagements" / eid
+        if not store.one("select 1 from engagements where id=?", eid):
+            generate(folder, scale=scale, **SETS[name])
+            store.add("engagements", id=eid, name=label, folder=eid, created=time.time())
+        for r in recordings() if recorded is None else recorded:
+            if (r["meta"]["set"], r["meta"]["scale"]) == (name, scale):
+                load_recording(store, eid, folder, r)
+
+
 def serve(a) -> int:
     import uvicorn
 
@@ -100,15 +118,7 @@ def serve(a) -> int:
 
     app = create_app(a.data)
     if a.command == "demo":
-        store = app.state.store
-        for name, label in (
-            ("familiar", "Northgate Instruments, FY2025"),
-            ("unseen", "Northgate Instruments, FY2025, new suppliers"),
-        ):
-            if store.one("select 1 from engagements where id=?", f"demo-{name}"):
-                continue
-            generate(a.data / "engagements" / f"demo-{name}", **SETS[name])
-            store.add("engagements", id=f"demo-{name}", name=label, folder=f"demo-{name}", created=time.time())
+        load_demo(app.state.store, a.data)
     print(f"Tickmark is at http://{a.host}:{a.port}")
     uvicorn.run(app, host=a.host, port=a.port, log_level="warning")
     return 0
@@ -118,7 +128,10 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="tickmark", description=__doc__)
     p.add_argument("--data", type=Path, default=Path("data"))
     sub = p.add_subparsers(dest="command", required=True)
-    for name, about in (("demo", "serve with two synthetic engagements loaded"), ("serve", "serve the app")):
+    for name, about in (
+        ("demo", "serve synthetic data and a recorded agent run"),
+        ("serve", "serve the app"),
+    ):
         c = sub.add_parser(name, help=about)
         c.add_argument("--host", default="127.0.0.1")
         c.add_argument("--port", type=int, default=8000)

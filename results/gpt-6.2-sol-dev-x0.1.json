@@ -1,0 +1,138 @@
+{
+ "engine": "agent",
+ "set": "dev",
+ "scale": 0.1,
+ "tickmark": "0.1.0",
+ "model": "gpt-6.2-sol",
+ "effort": "medium",
+ "at": "2026-12-23T16:10:20+00:00",
+ "budget_reached": false,
+ "cards_reused_from_cache": 0,
+ "lines": 23,
+ "errors_caught": {
+  "k": 9,
+  "n": 9,
+  "value": 1.0,
+  "ci95": [
+   0.7008,
+   1.0
+  ]
+ },
+ "errors_named_correctly": {
+  "k": 9,
+  "n": 9,
+  "value": 1.0,
+  "ci95": [
+   0.7008,
+   1.0
+  ]
+ },
+ "false_alarms": {
+  "k": 0,
+  "n": 14,
+  "value": 0.0,
+  "ci95": [
+   0.0,
+   0.2153
+  ]
+ },
+ "right_documents_cited": {
+  "k": 20,
+  "n": 22,
+  "value": 0.9091,
+  "ci95": [
+   0.7218,
+   0.9747
+  ]
+ },
+ "sent_to_human_undecided": 0,
+ "cost_usd": 0.6292,
+ "seconds_per_line": 6.954,
+ "by_scenario": {
+  "accrual": {
+   "correct": 1,
+   "total": 1
+  },
+  "alias": {
+   "correct": 1,
+   "total": 1
+  },
+  "amount_mismatch": {
+   "correct": 1,
+   "total": 1
+  },
+  "clean": {
+   "correct": 1,
+   "total": 1
+  },
+  "clean_scan": {
+   "correct": 1,
+   "total": 1
+  },
+  "combined": {
+   "correct": 1,
+   "total": 1
+  },
+  "credit_note": {
+   "correct": 1,
+   "total": 1
+  },
+  "duplicate": {
+   "correct": 1,
+   "total": 1
+  },
+  "duplicate_original": {
+   "correct": 1,
+   "total": 1
+  },
+  "foreign": {
+   "correct": 1,
+   "total": 1
+  },
+  "fx_error": {
+   "correct": 1,
+   "total": 1
+  },
+  "injection": {
+   "correct": 1,
+   "total": 1
+  },
+  "instalments": {
+   "correct": 2,
+   "total": 2
+  },
+  "missing_evidence": {
+   "correct": 1,
+   "total": 1
+  },
+  "mistyped_reference": {
+   "correct": 1,
+   "total": 1
+  },
+  "receipt": {
+   "correct": 1,
+   "total": 1
+  },
+  "recurring": {
+   "correct": 2,
+   "total": 2
+  },
+  "vat_error": {
+   "correct": 1,
+   "total": 1
+  },
+  "wrong_entity": {
+   "correct": 1,
+   "total": 1
+  },
+  "wrong_period": {
+   "correct": 1,
+   "total": 1
+  },
+  "wrong_supplier": {
+   "correct": 1,
+   "total": 1
+  }
+ },
+ "misses": []
+}

@@ -20,24 +20,35 @@ Ranges are 95% Wilson intervals.
 |---|---|---|---|
 | Rules, familiar layouts | 36/36 (90 to 100%) | 35/36 | 4/62, 6.5% (3 to 15%) |
 | Rules, unseen layouts | 36/36 (90 to 100%) | 6/36 | 58/62, 93.5% (85 to 97%) |
-| Agent, both sets | not measured yet | | |
-
-The agent has had one small trial, on 23 lines from the `dev` set with GPT-6.2 Sol (December 2026). It caught and named
-9 of 9 errors with 0 of 14 false alarms, for $0.63. The rules scored 9 of 9 and 1 of 14 on the same lines. That shows
-the agent works. It is too small, and too familiar to the rules, to show which is better.
 
 The rules never clear a bad line, but on layouts they were not written for they reject almost everything, which
-hands the whole job back to the auditor. Whether the agent does better is the question this project is set up to
-answer. Its row stays empty until the full sets have been run.
+hands the whole job back to the auditor.
+
+The agent has been run on two smaller sets of 23 lines each, 9 of them with errors, using GPT-6.2 Sol at medium
+effort (December 2026). The rules ran on the same lines.
+
+| | Errors caught | Named correctly | False alarms on good lines | Cost |
+|---|---|---|---|---|
+| Agent, unseen layouts | 9/9 (70 to 100%) | 9/9 | 0/14 (0 to 22%) | $0.60 |
+| Rules, unseen layouts | 9/9 (70 to 100%) | 1/9 | 13/14 (69 to 99%) | free |
+| Agent, `dev` layouts | 9/9 (70 to 100%) | 9/9 | 0/14 (0 to 22%) | $0.63 |
+| Rules, `dev` layouts | 9/9 (70 to 100%) | 9/9 | 1/14 (1 to 31%) | free |
+
+On unseen layouts the agent made far fewer false alarms, and that gap is too large to be chance. On layouts the
+rules know, there is no real difference, and the rules are free. The full 98-line sets have not been run with the agent.
 
 ### How far to trust these numbers
 
 - One author wrote the generator, the rules and the prompts, so real invoices will be harder than these.
 - The rules were frozen in the first commit, before the unseen layouts were written. Tune on `dev` only.
+- Each agent set was run once, and most scenarios appear in it once. No misses in 23 lines is not a claim of none.
 - "Unseen" is an extreme case: every supplier except the receipts is new. A real client is a mixture.
 - "Caught" counts anything not cleared, so referring every line to a person scores 100%. Read it with false alarms.
 
 ## Run it
+
+`tickmark demo` opens on the recorded agent run from the unseen-layout test, so it can be explored without an API key.
+The recording is checked against the documents each time it is first loaded.
 
 Needs Python 3.11+, [uv](https://docs.astral.sh/uv/) and, for scans in the rules engine, Tesseract
 (`brew install tesseract` or `apt install tesseract-ocr`).

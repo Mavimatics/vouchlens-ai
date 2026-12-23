@@ -131,7 +131,7 @@ async function loadEngagements(eid,rid){
 function current(){return engs.find(e=>e.id===$("#eng").value)}
 function loadRuns(rid){
   const e=current(),runs=e?e.runs:[];
-  $("#run").replaceChildren(...runs.map(r=>el("option",{value:r.id,textContent:(r.engine==="agent"?"Agent":"Rules only")+", "+
+  $("#run").replaceChildren(...runs.map(r=>el("option",{value:r.id,textContent:(r.engine==="agent"?"Agent":"Rules only")+(r.id.startsWith("recorded-")?" (recorded)":"")+", "+
     new Date(r.started*1000).toLocaleString([],{dateStyle:"medium",timeStyle:"short"})})));
   $("#run").hidden=!runs.length;$("#csv").disabled=!runs.length;
   $("#rules").disabled=$("#agent").disabled=!e||readOnly;$("#add").disabled=readOnly;
